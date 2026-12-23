@@ -1,0 +1,29 @@
+services:
+  notifications:
+    build:
+      context: ./
+      dockerfile: ./Dockerfile
+    env_file:
+      - .env.docker
+    ports:
+      - "${NOTIFICATIONS_PORT:-3006}:3000"
+
+  notifications-db:
+    image: postgres:16.3
+    restart: always
+    env_file:
+      - .env.docker
+    ports:
+      - "${NOTIFICATIONS_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Keeps the emails instead of sending them. See them in http://localhost:8025
+  mailbox:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  pgdata:
