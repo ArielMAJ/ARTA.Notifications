@@ -1,0 +1,48 @@
+{
+  "someone": "Alguém",
+  "something": "algo",
+  "hello": "Olá, {name}!",
+  "expires": "Este link funciona uma vez, por {time}.",
+  "fallback": "Se o botão não funcionar, abra este endereço:",
+  "minute": "{amount} minuto",
+  "minutes": "{amount} minutos",
+  "hour": "{amount} hora",
+  "hours": "{amount} horas",
+  "templates": {
+    "confirm-email": {
+      "subject": "Confirme seu e-mail em {project}",
+      "title": "Confirme seu e-mail",
+      "text": "Alguém criou uma conta em {project} com este endereço. Se foi você, confirme para usar tudo.",
+      "ending": "Se não foi você, ignore este e-mail.",
+      "button": "Confirmar e-mail"
+    },
+    "reset-password": {
+      "subject": "Escolha uma nova senha em {project}",
+      "title": "Escolha uma nova senha",
+      "text": "Alguém pediu para trocar a senha da sua conta em {project}.",
+      "ending": "Se não foi você, ignore este e-mail. Sua senha continua a mesma.",
+      "button": "Escolher nova senha"
+    },
+    "password-changed": {
+      "subject": "Sua senha em {project} foi alterada",
+      "title": "Sua senha foi alterada",
+      "text": "A senha da sua conta em {project} acabou de ser alterada, e todos os dispositivos foram desconectados.",
+      "ending": "Se foi você, não precisa fazer nada.",
+      "button": "Não fui eu"
+    },
+    "shared-with-you": {
+      "subject": "{someone} compartilhou {what} com você",
+      "title": "{someone} compartilhou {what} com você",
+      "text": "{someone} compartilhou {what} com você em {project}. Para abrir, use uma conta com este e-mail.",
+      "ending": "Se você não conhece esta pessoa, ignore este e-mail.",
+      "button": "Abrir"
+    },
+    "approval-requested": {
+      "subject": "{someone} quer publicar {what}",
+      "title": "{someone} quer publicar {what}",
+      "text": "{someone} pediu para mostrar {what} a todos em {project}. Leia e diga se pode ser público.",
+      "ending": "Você recebeu isto porque cuida de {project}.",
+      "button": "Ver o pedido"
+    }
+  }
+}
