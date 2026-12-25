@@ -4,6 +4,8 @@ Sends the emails of any ARTA project. Each project has its own key, name and loo
 
 Only other services call it, never a browser. It works with any mail server (SMTP).
 
+How the parts fit together: [docs/architecture.md](docs/architecture.md).
+
 ## Send an email
 
 ```sh
