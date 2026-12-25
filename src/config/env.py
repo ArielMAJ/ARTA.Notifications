@@ -6,7 +6,7 @@ import os
 
 from sqlalchemy import URL, AsyncAdaptedQueuePool, NullPool
 
-from src.config.projects import Project, read_admin_keys, read_projects
+from src.config.projects import Project, read_projects
 
 
 class DatabaseConfig:
@@ -96,22 +96,6 @@ class Config:
         os.getenv("PROJECTS", ""), os.getenv("MORE_PROJECTS", "")
     )
     MAIL: MailConfig = MailConfig()
-
-    # Of who takes care of all the projects, such as ARTA.Backoffice
-    ADMIN_KEYS_SHA256: tuple[str, ...] = read_admin_keys(
-        os.getenv("ADMIN_KEYS_SHA256", "")
-    )
-
-    # Who is told about new accounts and spikes. Without an address, nobody is
-    ALERTS_TO = os.getenv("ALERTS_TO", "").strip()
-    ALERTS_LINK = os.getenv("ALERTS_LINK", "").strip()
-    """Page of the backoffice where this is changed"""
-    ALERTS_LANGUAGE = os.getenv("ALERTS_LANGUAGE", "en")
-    ALERTS_TIME_ZONE = os.getenv("ALERTS_TIME_ZONE", "America/Bahia")
-    CRON_SECRET = os.getenv("CRON_SECRET", "")
-    """Vercel sends it to begin each check"""
-    VERCEL_TOKEN = os.getenv("VERCEL_METRICS_TOKEN", "")
-    VERCEL_TEAM_ID = os.getenv("VERCEL_METRICS_TEAM_ID", "")
 
     # Emails that went out or may have gone out. Refused ones don't count
     MAX_PER_RECIPIENT_PER_HOUR = int(os.getenv("MAX_PER_RECIPIENT_PER_HOUR", "5"))

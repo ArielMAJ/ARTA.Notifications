@@ -29,7 +29,8 @@ flowchart TD
 ```
 
 A project chooses one of the templates and can only put links to its own sites, so a key can't be used to send anything
-else.
+else. The exception is a report, whose text is of the project, and which only goes to the addresses in its settings
+(`reports_to`).
 
 ## 3. How an email is sent
 
@@ -54,38 +55,10 @@ sequenceDiagram
 It is written down before it is sent. If the connection falls in the middle, nobody knows if it arrived, so it isn't
 repeated: twice is worse than never, and the project can ask for another one.
 
-### Alerts
-
-```mermaid
-sequenceDiagram
-    participant SSO as ARTA.SSO
-    participant Notifications as ARTA.Notifications
-    participant Database as PostgreSQL
-    participant Vercel
-    participant Owner as Who takes care of the platform
-    SSO->>Notifications: a new account
-    Notifications->>Database: its number, and what the email will say
-    loop every 15 minutes
-        Vercel->>Notifications: check
-        Notifications->>Database: which accounts are due?
-        Notifications->>Owner: one email, or one for each batch
-        Notifications->>Database: deletes what was said about them
-        Notifications->>Vercel: requests and errors of each project
-        Notifications->>Database: remembers them for 7 days
-        opt much more than usual, or many errors
-            Notifications->>Owner: a spike, once in some hours
-        end
-    end
-```
-
-Who signs up never waits for this email.
-
 ## 4. Data
 
-The emails that were sent are in `emails`: the project, the template, the key of the request, the status, and a hash of the address. The
+There is one table, `emails`: the project, the template, the key of the request, the status, and a hash of the address. The
 address, the name and the link aren't kept.
-
-The alerts have their own tables: `alert_settings` has each change of the rules, `signups` one line for each account, `traffic` and `checks` the last 7 days of use, and `spikes` what was already told.
 
 ## 5. From a change to production
 

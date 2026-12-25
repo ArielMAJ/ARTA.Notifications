@@ -11,12 +11,6 @@
       "dest": "/src/vercel.py"
     }
   ],
-  "crons": [
-    {
-      "path": "/alerts/check",
-      "schedule": "3-59/15 * * * *"
-    }
-  ],
   "git": {
     "deploymentEnabled": {
       "**": false,

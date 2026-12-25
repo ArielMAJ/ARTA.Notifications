@@ -1,7 +1,14 @@
 import re
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    model_validator,
+)
 
 from src.config.palette import Palette
 from src.languages import LanguageTag
@@ -14,6 +21,11 @@ TemplateName = Literal[
     "approval-requested",
 ]
 
+
+IdempotencyKey = Annotated[
+    str, Field(min_length=8, max_length=100, pattern=r"^[\w.:-]+$")
+]
+"""The same key never sends twice, so a request can be repeated"""
 
 MAX_TITLE = 120
 MAX_NAME = 80
@@ -91,10 +103,50 @@ class EmailRequest(BaseModel):
     """Of the person who gets it. Without it, or without that one, the project's"""
     palette: Palette | None = None
     """Colors of only this email, over the ones of the project"""
-    idempotency_key: Annotated[
-        str, Field(min_length=8, max_length=100, pattern=r"^[\w.:-]+$")
-    ]
-    """The same key never sends twice, so a request can be repeated"""
+    idempotency_key: IdempotencyKey
+
+
+def _one_line(text: str) -> str:
+    """People choose some of it. Control characters could change how it is read."""
+    return " ".join("".join(c if c.isprintable() else " " for c in text).split())
+
+
+def _line(longest: int) -> type[str]:
+    return Annotated[str, Field(max_length=longest), AfterValidator(_one_line)]
+
+
+class ReportPart(BaseModel):
+    model_config = ConfigDict(hide_input_in_errors=True, extra="forbid")
+
+    title: _line(300)
+    rows: Annotated[list[tuple[_line(200), _line(1000)]], Field(max_length=30)] = []
+    """Each one is a name and its value"""
+
+
+class ReportRequest(BaseModel):
+    """
+    What a service tells who takes care of it. The project writes all of it, so it only
+    goes to the addresses in `reports_to`.
+    """
+
+    model_config = ConfigDict(hide_input_in_errors=True, extra="forbid")
+
+    to: Annotated[EmailStr, Field(max_length=254)]
+    subject: Annotated[_line(200), Field(min_length=1)]
+    title: Annotated[_line(200), Field(min_length=1)]
+    text: _line(1000)
+    parts: Annotated[list[ReportPart], Field(max_length=100)] = []
+    link: Annotated[str | None, Field(max_length=2000)] = None
+    button: _line(60) = ""
+    ending: _line(300) = ""
+    language: LanguageTag | None = None
+    idempotency_key: IdempotencyKey
+
+    @model_validator(mode="after")
+    def _button_has_a_name(self) -> "ReportRequest":
+        if self.link and not self.button:
+            raise ValueError("A link needs the text of its button")
+        return self
 
 
 class EmailResult(BaseModel):
