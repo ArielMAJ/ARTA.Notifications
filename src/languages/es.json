@@ -44,5 +44,62 @@
       "ending": "Recibes esto porque cuidas de {project}.",
       "button": "Ver la solicitud"
     }
+  },
+  "alerts": {
+    "button": "Abrir las alertas",
+    "ending": "Recibes esto porque cuidas de ARTA. En el backoffice cambias cuándo llegan estos correos, o los desactivas.",
+    "one": {
+      "subject": "Cuenta nueva en {app} (número {first})",
+      "title": "Cuenta nueva en {app}",
+      "text": "Es la número {first}, contando todas las apps."
+    },
+    "many": {
+      "subject": "{count} cuentas nuevas ({first} a {last})",
+      "title": "{count} cuentas nuevas",
+      "text": "Son las que llegaron desde el último correo, de la número {first} a la {last}, contando todas las apps."
+    },
+    "last": "Este es el último correo sobre cuentas nuevas, porque se llegó al límite.",
+    "when": "En {projects}, en los 15 minutos desde {time}.",
+    "traffic": {
+      "subject": "Pico de tráfico en {projects}",
+      "title": "Mucho más tráfico de lo normal",
+      "short": "tráfico"
+    },
+    "errors": {
+      "subject": "Errores en {projects}",
+      "title": "Demasiados errores",
+      "short": "errores"
+    },
+    "spikes": {
+      "subject": "Tráfico y errores en {projects}",
+      "title": "Tráfico y errores por encima de lo normal"
+    },
+    "methods": {
+      "password": "Correo y contraseña de la app",
+      "arta": "Cuenta ARTA",
+      "google": "Google",
+      "github": "GitHub",
+      "apple": "Apple"
+    },
+    "fields": {
+      "email": "Correo",
+      "app": "App",
+      "method": "Registro con",
+      "linked": "Cuentas conectadas",
+      "other_apps": "Mismo correo también en",
+      "confirmed": "Correo confirmado",
+      "location": "Ubicación",
+      "ip": "Dirección IP",
+      "device": "Dispositivo",
+      "language": "Idioma",
+      "at": "Cuándo",
+      "requests": "Solicitudes",
+      "usual": "Normal",
+      "errors": "Errores"
+    },
+    "yes": "Sí",
+    "no": "Todavía no",
+    "none": "Ninguna",
+    "unknown": "No se sabe"
   }
 }

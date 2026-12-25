@@ -1,5 +1,6 @@
 """The projects that can send emails, each one with its key, name and look."""
 
+import re
 import secrets
 from hashlib import sha256
 from typing import Annotated
@@ -105,3 +106,20 @@ def _read(text: str) -> list[Project]:
         )
         # Without the original, which has the keys
         raise ValueError(f"PROJECTS is wrong. {problems}") from None
+
+
+def read_admin_keys(text: str) -> tuple[str, ...]:
+    """The hashes, with commas between them."""
+    hashes = tuple(part.strip() for part in text.split(",") if part.strip())
+    if not all(re.fullmatch(r"[0-9a-f]{64}", one) for one in hashes):
+        # Without the original, which could be a key in the wrong place
+        raise ValueError("ADMIN_KEYS_SHA256 is wrong. Use the hashes")
+    return hashes
+
+
+def is_admin_key(hashes: tuple[str, ...], key: str) -> bool:
+    given, found = _hash(key), False
+    # Always all of them, so the time it takes says nothing
+    for known in hashes:
+        found |= secrets.compare_digest(given, known)
+    return found
