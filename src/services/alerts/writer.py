@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 from email.message import EmailMessage
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from src.config.env import Config
@@ -10,9 +10,7 @@ from src.config.palette import DEFAULT_ACCENT, Palette, mix
 from src.languages import LANGUAGES, closest
 from src.schemas.alert_schema import SignupRules
 from src.services import writer
-
-if TYPE_CHECKING:
-    from src.services.alerts.spikes import Spike
+from src.services.alerts.spike import Spike
 
 NAME = "ARTA"
 
@@ -100,7 +98,7 @@ def _account(number: int, details: dict[str, Any], words: dict[str, Any]) -> dic
     }
 
 
-def about_spikes(found: list["Spike"], began: datetime) -> EmailMessage:
+def about_spikes(found: list[Spike], began: datetime) -> EmailMessage:
     words = _words()
     kinds = {one.kind for one in found}
     projects = list(dict.fromkeys(one.project for one in found))
@@ -116,7 +114,7 @@ def about_spikes(found: list["Spike"], began: datetime) -> EmailMessage:
     )
 
 
-def _spike(one: "Spike", words: dict[str, Any]) -> dict:
+def _spike(one: Spike, words: dict[str, Any]) -> dict:
     fields = words["fields"]
     usual = words["unknown"] if one.usual is None else f"{one.usual:.0f}"
     share = 100 * one.errors / one.requests if one.requests else 0

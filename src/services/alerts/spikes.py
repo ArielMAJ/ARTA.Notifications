@@ -1,6 +1,5 @@
 """Compares the last 15 minutes of each project with its usual."""
 
-from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from fastapi_async_sqlalchemy import db
@@ -9,6 +8,7 @@ from sqlalchemy import delete, func, select
 from src.database.models.alert_model import CheckModel, SpikeModel, TrafficModel
 from src.schemas.alert_schema import SpikeRules
 from src.services.alerts import rules, vercel, writer
+from src.services.alerts.spike import Spike
 from src.services.email_service import EmailService
 
 WINDOW = timedelta(minutes=15)
@@ -17,18 +17,6 @@ LATE = timedelta(minutes=2)
 USUAL = timedelta(days=7)
 ENOUGH = 96
 """Checks to know what is usual, which is one day"""
-
-
-@dataclass(frozen=True)
-class Spike:
-    kind: str
-    """traffic or errors"""
-    project: str
-    requests: int
-    errors: int
-    usual: float | None
-    """Requests in 15 minutes. Nothing while it isn't known"""
-    places: tuple[tuple[str, int], ...] = ()
 
 
 def last_window(now: datetime) -> datetime:
