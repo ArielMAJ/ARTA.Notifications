@@ -2,7 +2,17 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
 
-TemplateName = Literal["confirm-email", "reset-password", "password-changed"]
+TemplateName = Literal[
+    "confirm-email",
+    "reset-password",
+    "password-changed",
+    "shared-with-you",
+    "approval-requested",
+]
+
+
+MAX_NAME = 80
+"""Longer ones are a message, and not a name"""
 
 
 def _plain_name(name: str) -> str | None:
@@ -11,6 +21,8 @@ def _plain_name(name: str) -> str | None:
     name that could pass for a link is left out.
     """
     name = " ".join(name.split())
+    if len(name) > MAX_NAME:
+        return None
     return None if not name or any(mark in name for mark in "/:@.<>") else name
 
 
@@ -26,6 +38,12 @@ class EmailRequest(BaseModel):
         AfterValidator(lambda n: n and _plain_name(n)),
     ] = None
     """Of the person"""
+    from_name: Annotated[
+        str | None,
+        Field(max_length=255),
+        AfterValidator(lambda n: n and _plain_name(n)),
+    ] = None
+    """Of who did what the email is about"""
     link: Annotated[str | None, Field(max_length=2000)] = None
     """Needed by the templates with a button. Only to the origins of the project"""
     expires_in_minutes: Annotated[int | None, Field(ge=1, le=60 * 24 * 30)] = None

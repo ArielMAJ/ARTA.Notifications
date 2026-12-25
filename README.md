@@ -22,6 +22,8 @@ curl http://localhost:3006/emails -H "API-KEY: $KEY" -H "Content-Type: applicati
 | `confirm-email` | Needed |
 | `reset-password` | Needed |
 | `password-changed` | Optional, to where a person who didn't do it can act |
+| `shared-with-you` | Needed. `from_name` is who shared it |
+| `approval-requested` | Needed. `from_name` is who asked |
 
 | Answer | Meaning |
 | --- | --- |
