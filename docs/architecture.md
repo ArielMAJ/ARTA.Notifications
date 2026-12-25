@@ -22,7 +22,7 @@ flowchart TD
     request(["Request"]) --> dependencies["dependencies, rate_limits<br/><i>which project has this key</i>"]
     dependencies --> email["entrypoints/email"]
     email --> service["EmailService<br/><i>limits, and never twice</i>"]
-    service --> writer["writer, templates<br/><i>words and look of the project</i>"]
+    service --> writer["writer, templates, languages<br/><i>language of the person, look of the project</i>"]
     service --> database[("PostgreSQL")]
     service --> server["mail_server<br/><i>the only part that knows SMTP</i>"]
     server --> mail["Mail server"]
@@ -39,7 +39,7 @@ sequenceDiagram
     participant Notifications as ARTA.Notifications
     participant Database as PostgreSQL
     participant Mail as Mail server
-    Project->>Notifications: template, address, link, and a key of this request
+    Project->>Notifications: template, address, language, link, and a key of this request
     Notifications->>Database: was it sent? Is there room in the limits?
     alt it was already sent
         Notifications-->>Project: already sent

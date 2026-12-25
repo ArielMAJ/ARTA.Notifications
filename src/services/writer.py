@@ -1,10 +1,10 @@
 """Writes the emails: what each template says, and how it looks."""
 
-from dataclasses import dataclass
 from email.headerregistry import Address
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -15,63 +15,10 @@ from src.exceptions.http_exceptions import (
     LinkNotAllowedException,
     UnreadableColorsException,
 )
-from src.schemas.email_schema import EmailRequest
+from src.languages import LANGUAGES, closest
+from src.schemas.email_schema import EmailRequest, Item
 
-
-@dataclass(frozen=True)
-class Template:
-    """`{project}` becomes its name, and `{someone}` the name of who did it."""
-
-    subject: str
-    title: str
-    text: str
-    ending: str
-    button: str
-    needs_link: bool = True
-
-
-TEMPLATES = {
-    "confirm-email": Template(
-        subject="Confirm your email for {project}",
-        title="Confirm your email",
-        text="Someone created an account in {project} with this address. If it was you, "
-        "confirm it to use everything.",
-        button="Confirm email",
-        ending="If it wasn't you, ignore this email.",
-    ),
-    "reset-password": Template(
-        subject="Choose a new password for {project}",
-        title="Choose a new password",
-        text="Someone asked to change the password of your account in {project}.",
-        button="Choose a new password",
-        ending="If it wasn't you, ignore this email. Your password stays the same.",
-    ),
-    "password-changed": Template(
-        subject="Your password for {project} was changed",
-        title="Your password was changed",
-        text="The password of your account in {project} was just changed, and every "
-        "device was logged out.",
-        button="It wasn't me",
-        ending="If it was you, there is nothing to do.",
-        needs_link=False,
-    ),
-    "shared-with-you": Template(
-        subject="Something was shared with you in {project}",
-        title="Something was shared with you",
-        text="{someone} shared something with you in {project}. It opens with an "
-        "account that has this email.",
-        button="Open it",
-        ending="If you don't know who this is, ignore this email.",
-    ),
-    "approval-requested": Template(
-        subject="Something is waiting for your approval in {project}",
-        title="Something is waiting for you",
-        text="{someone} asked to show something to everyone in {project}. Read it, and "
-        "say if it can be public.",
-        button="See the request",
-        ending="You get this because you take care of {project}.",
-    ),
-}
+NO_LINK_NEEDED = {"password-changed"}
 
 FOLDER = Path(__file__).parent.parent / "templates"
 _html = Environment(
@@ -88,25 +35,35 @@ _text = Environment(
 
 
 def write(project: Project, request: EmailRequest) -> EmailMessage:
-    template = TEMPLATES[request.template]
-    if request.link or template.needs_link:
+    if request.link or request.template not in NO_LINK_NEEDED:
         require_allowed(project, request.link)
-    names = {"project": project.name, "someone": request.from_name or "Someone"}
+    language = closest(request.language, project.language)
+    words = LANGUAGES[language]
+    names = {
+        "project": project.name,
+        "someone": request.from_name or words["someone"],
+        "what": _what(request.item, language) or words["something"],
+    }
+    template = {
+        part: text.format(**names)
+        for part, text in words["templates"][request.template].items()
+    }
     values = {
         "project": project.name,
         **_colors(project, request),
-        "name": request.name,
-        "title": template.title,
-        "text": template.text.format(**names),
-        "button": template.button,
-        "ending": template.ending.format(**names),
+        **template,
+        "language": language,
+        "hello": request.name and words["hello"].format(name=request.name),
+        "item": request.item and request.item.name,
         "link": request.link,
-        "expires": _duration(request.expires_in_minutes),
+        "expires": _expires(request.expires_in_minutes, words),
+        "fallback": words["fallback"],
     }
 
     sender = Config.MAIL.FROM
     message = EmailMessage()
-    message["Subject"] = template.subject.format(project=project.name)
+    # What it is about goes last, as phones only show the beginning
+    message["Subject"] = ": ".join(filter(None, (template["subject"], values["item"])))
     message["From"] = Address(display_name=project.name, addr_spec=sender)
     message["To"] = request.to
     message["Date"] = formatdate()
@@ -144,8 +101,15 @@ def require_allowed(project: Project, link: str | None) -> None:
         raise LinkNotAllowedException()
 
 
-def _duration(minutes: int | None) -> str | None:
+def _what(item: Item | None, language: str) -> str | None:
+    """In the language of the email, or nothing when the project didn't send that one."""
+    kinds = item.kind if item else {}
+    return kinds.get(closest(language, among=kinds))
+
+
+def _expires(minutes: int | None, words: dict[str, Any]) -> str | None:
     if minutes is None:
         return None
     amount, unit = (minutes, "minute") if minutes % 60 else (minutes // 60, "hour")
-    return f"{amount} {unit}{'' if amount == 1 else 's'}"
+    time = words[unit if amount == 1 else f"{unit}s"].format(amount=amount)
+    return words["expires"].format(time=time)

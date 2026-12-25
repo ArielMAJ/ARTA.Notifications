@@ -15,6 +15,7 @@ from pydantic import (
 )
 
 from src.config.palette import DEFAULT_ACCENT, Color, Palette, mix
+from src.languages import DEFAULT, LanguageTag
 
 
 def _origin(value: str) -> str:
@@ -39,6 +40,8 @@ class Project(BaseModel):
     """The accent, for who doesn't need to choose the other colors"""
     palette: Palette | None = None
     """Every color of the emails. A request can change them for one email"""
+    language: LanguageTag = DEFAULT
+    """For when a request doesn't say the one of the person"""
     origins: Annotated[
         list[Annotated[str, AfterValidator(_origin)]], Field(min_length=1)
     ]

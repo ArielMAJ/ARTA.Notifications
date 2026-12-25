@@ -1,0 +1,48 @@
+{
+  "someone": "Someone",
+  "something": "something",
+  "hello": "Hi {name},",
+  "expires": "This link works once, for {time}.",
+  "fallback": "If the button doesn't work, open this address:",
+  "minute": "{amount} minute",
+  "minutes": "{amount} minutes",
+  "hour": "{amount} hour",
+  "hours": "{amount} hours",
+  "templates": {
+    "confirm-email": {
+      "subject": "Confirm your email for {project}",
+      "title": "Confirm your email",
+      "text": "Someone created an account in {project} with this address. If it was you, confirm it to use everything.",
+      "ending": "If it wasn't you, ignore this email.",
+      "button": "Confirm email"
+    },
+    "reset-password": {
+      "subject": "Choose a new password for {project}",
+      "title": "Choose a new password",
+      "text": "Someone asked to change the password of your account in {project}.",
+      "ending": "If it wasn't you, ignore this email. Your password stays the same.",
+      "button": "Choose a new password"
+    },
+    "password-changed": {
+      "subject": "Your password for {project} was changed",
+      "title": "Your password was changed",
+      "text": "The password of your account in {project} was just changed, and every device was logged out.",
+      "ending": "If it was you, there is nothing to do.",
+      "button": "It wasn't me"
+    },
+    "shared-with-you": {
+      "subject": "{someone} shared {what} with you",
+      "title": "{someone} shared {what} with you",
+      "text": "{someone} shared {what} with you in {project}. It opens with an account that has this email.",
+      "ending": "If you don't know who this is, ignore this email.",
+      "button": "Open it"
+    },
+    "approval-requested": {
+      "subject": "{someone} wants to publish {what}",
+      "title": "{someone} wants to publish {what}",
+      "text": "{someone} asked to show {what} to everyone in {project}. Read it, and say if it can be public.",
+      "ending": "You get this because you take care of {project}.",
+      "button": "See the request"
+    }
+  }
+}

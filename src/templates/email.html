@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ language }}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -31,6 +31,9 @@
         }
         .line {
           border-color: {{ dark.background }} !important;
+        }
+        .mark {
+          border-color: {{ dark.accent }} !important;
         }
         .accent {
           background-color: {{ dark.accent }} !important;
@@ -156,17 +159,45 @@
                 >
                   {{ title }}
                 </h1>
-                {% if name %}
+                {% if hello %}
                 <p
                   class="text"
                   style="margin: 0 0 12px; color: {{ light.text }}"
                 >
-                  Hi {{ name }},
+                  {{ hello }}
                 </p>
                 {% endif %}
                 <p class="text" style="margin: 0; color: {{ light.text }}">
                   {{ text }}
                 </p>
+                {% if item %}
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="margin-top: 20px"
+                >
+                  <tr>
+                    <td
+                      class="page text mark"
+                      bgcolor="{{ light.background }}"
+                      style="
+                        padding: 14px 18px;
+                        border-left: 4px solid {{ light.accent }};
+                        border-radius: 6px;
+                        background-color: {{ light.background }};
+                        color: {{ light.text }};
+                        font-weight: 700;
+                        word-break: break-word;
+                      "
+                    >
+                      {{ item }}
+                    </td>
+                  </tr>
+                </table>
+                {% endif %}
                 {% if link %}
                 <table
                   role="presentation"
@@ -224,7 +255,7 @@
                     >
                       {% if link and expires %}
                       <p style="margin: 0 0 8px">
-                        This link works once, for {{ expires }}.
+                        {{ expires }}
                       </p>
                       {% endif %}
                       <p style="margin: 0">{{ ending }}</p>
@@ -245,7 +276,7 @@
                   word-break: break-all;
                 "
               >
-                If the button doesn't work, open this address:<br />
+                {{ fallback }}<br />
                 <a
                   class="muted"
                   {# writer.py only lets it go to the sites of the project #}
