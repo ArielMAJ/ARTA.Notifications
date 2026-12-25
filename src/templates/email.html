@@ -248,6 +248,8 @@
                 If the button doesn't work, open this address:<br />
                 <a
                   class="muted"
+                  {# writer.py only lets it go to the sites of the project #}
+                  {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href #}
                   href="{{ link }}"
                   style="color: {{ light.muted }}; text-decoration: underline"
                   >{{ link }}</a
