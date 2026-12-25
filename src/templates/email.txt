@@ -1,0 +1,20 @@
+{{ title }}
+
+{% if name %}
+Hi {{ name }},
+
+{% endif %}
+{{ text }}
+{% if link %}
+
+{{ button }}:
+{{ link }}
+{% endif %}
+{% if link and expires %}
+
+This link works once, for {{ expires }}.
+{% endif %}
+
+{{ ending }}
+
+{{ project }}
