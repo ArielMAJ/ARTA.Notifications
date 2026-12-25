@@ -93,8 +93,9 @@ def test_without_saying_what():
 
 def test_the_language_of_the_project_is_the_default():
     project = PROJECT.model_copy(update={"language": "es"})
-    assert write(project, request())["Subject"].endswith("contigo")
-    assert write(project, request(language="en"))["Subject"].endswith("with you")
+    normal, chosen = write(project, request()), write(project, request(language="en"))
+    assert normal["Subject"].endswith("contigo")
+    assert chosen["Subject"].endswith("with you")
 
 
 @pytest.mark.parametrize(
@@ -115,10 +116,8 @@ def test_a_title_cannot_be_a_link(name, shown):
 
 
 def test_a_kind_cannot_be_a_link():
-    item = {"kind": {"en": "evil.example"}}
-    assert write(PROJECT, request(item=item))["Subject"] == (
-        "Bia Lima shared something with you"
-    )
+    message = write(PROJECT, request(item={"kind": {"en": "evil.example"}}))
+    assert message["Subject"] == "Bia Lima shared something with you"
 
 
 @pytest.mark.parametrize(
