@@ -44,5 +44,62 @@
       "ending": "You get this because you take care of {project}.",
       "button": "See the request"
     }
+  },
+  "alerts": {
+    "button": "Open the alerts",
+    "ending": "You get this because you take care of ARTA. The backoffice changes when these emails come, and turns them off.",
+    "one": {
+      "subject": "New account in {app} (number {first})",
+      "title": "New account in {app}",
+      "text": "It is number {first}, counting every app."
+    },
+    "many": {
+      "subject": "{count} new accounts ({first} to {last})",
+      "title": "{count} new accounts",
+      "text": "These are the ones since the last email, from number {first} to {last}, counting every app."
+    },
+    "last": "This is the last email about new accounts, as the limit was reached.",
+    "when": "In {projects}, in the 15 minutes from {time}.",
+    "traffic": {
+      "subject": "Traffic spike in {projects}",
+      "title": "Much more traffic than usual",
+      "short": "traffic"
+    },
+    "errors": {
+      "subject": "Errors in {projects}",
+      "title": "Too many errors",
+      "short": "errors"
+    },
+    "spikes": {
+      "subject": "Traffic and errors in {projects}",
+      "title": "Traffic and errors above the usual"
+    },
+    "methods": {
+      "password": "Email and password of the app",
+      "arta": "ARTA account",
+      "google": "Google",
+      "github": "GitHub",
+      "apple": "Apple"
+    },
+    "fields": {
+      "email": "Email",
+      "app": "App",
+      "method": "Registered with",
+      "linked": "Connected accounts",
+      "other_apps": "Same email also in",
+      "confirmed": "Email confirmed",
+      "location": "Location",
+      "ip": "IP address",
+      "device": "Device",
+      "language": "Language",
+      "at": "When",
+      "requests": "Requests",
+      "usual": "Usual",
+      "errors": "Errors"
+    },
+    "yes": "Yes",
+    "no": "Not yet",
+    "none": "None",
+    "unknown": "Not known"
   }
 }

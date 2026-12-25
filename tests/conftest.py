@@ -15,6 +15,13 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from src.app import get_app
 from src.config.env import Config
 from src.config.projects import Project
+from src.database.models.alert_model import (
+    AlertSettingsModel,
+    CheckModel,
+    SignupModel,
+    SpikeModel,
+    TrafficModel,
+)
 from src.database.models.email_model import EmailModel
 from src.utils import rate_limits
 from tests.certificate import make_certificate
@@ -38,7 +45,15 @@ def anyio_backend():
 async def clean_database():
     engine = create_async_engine(Config.DATABASE.DB_URL, poolclass=NullPool)
     async with engine.begin() as connection:
-        await connection.execute(delete(EmailModel))
+        for model in (
+            EmailModel,
+            AlertSettingsModel,
+            CheckModel,
+            SignupModel,
+            SpikeModel,
+            TrafficModel,
+        ):
+            await connection.execute(delete(model))
     await engine.dispose()
 
 

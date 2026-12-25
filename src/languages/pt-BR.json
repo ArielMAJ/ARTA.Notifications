@@ -44,5 +44,62 @@
       "ending": "Você recebeu isto porque cuida de {project}.",
       "button": "Ver o pedido"
     }
+  },
+  "alerts": {
+    "button": "Abrir os alertas",
+    "ending": "Você recebe isto porque cuida da ARTA. No backoffice você muda quando estes e-mails chegam, ou os desliga.",
+    "one": {
+      "subject": "Nova conta em {app} (número {first})",
+      "title": "Nova conta em {app}",
+      "text": "É a número {first}, contando todos os apps."
+    },
+    "many": {
+      "subject": "{count} novas contas ({first} a {last})",
+      "title": "{count} novas contas",
+      "text": "São as que chegaram desde o último e-mail, da número {first} à {last}, contando todos os apps."
+    },
+    "last": "Este é o último e-mail sobre novas contas, porque o limite foi atingido.",
+    "when": "Em {projects}, nos 15 minutos a partir de {time}.",
+    "traffic": {
+      "subject": "Pico de acessos em {projects}",
+      "title": "Muito mais acessos do que o normal",
+      "short": "acessos"
+    },
+    "errors": {
+      "subject": "Erros em {projects}",
+      "title": "Erros demais",
+      "short": "erros"
+    },
+    "spikes": {
+      "subject": "Acessos e erros em {projects}",
+      "title": "Acessos e erros acima do normal"
+    },
+    "methods": {
+      "password": "E-mail e senha do app",
+      "arta": "Conta ARTA",
+      "google": "Google",
+      "github": "GitHub",
+      "apple": "Apple"
+    },
+    "fields": {
+      "email": "E-mail",
+      "app": "App",
+      "method": "Cadastro com",
+      "linked": "Contas conectadas",
+      "other_apps": "Mesmo e-mail também em",
+      "confirmed": "E-mail confirmado",
+      "location": "Localização",
+      "ip": "Endereço IP",
+      "device": "Dispositivo",
+      "language": "Idioma",
+      "at": "Quando",
+      "requests": "Acessos",
+      "usual": "Normal",
+      "errors": "Erros"
+    },
+    "yes": "Sim",
+    "no": "Ainda não",
+    "none": "Nenhuma",
+    "unknown": "Não se sabe"
   }
 }

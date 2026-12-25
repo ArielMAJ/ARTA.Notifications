@@ -9,6 +9,13 @@
 
 {{ item }}
 {% endif %}
+{% for one in details %}
+
+{{ one.title }}
+{% for label, value in one.rows %}
+  {{ label }}: {{ value }}
+{% endfor %}
+{% endfor %}
 {% if link %}
 
 {{ button }}:
