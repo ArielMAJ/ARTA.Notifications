@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "arta-notifications"
-version = "0.1.2"
+version = "0.2.0"
 description = "Sends the emails of any ARTA project."
 authors = ["ArielMAJ <ariel.maj@hotmail.com>"]
 readme = "README.md"

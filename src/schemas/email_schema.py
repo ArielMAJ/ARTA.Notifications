@@ -2,6 +2,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
 
+from src.config.palette import Palette
+
 TemplateName = Literal[
     "confirm-email",
     "reset-password",
@@ -48,6 +50,8 @@ class EmailRequest(BaseModel):
     """Needed by the templates with a button. Only to the origins of the project"""
     expires_in_minutes: Annotated[int | None, Field(ge=1, le=60 * 24 * 30)] = None
     """When the link stops working, to say it in the email"""
+    palette: Palette | None = None
+    """Colors of only this email, over the ones of the project"""
     idempotency_key: Annotated[
         str, Field(min_length=8, max_length=100, pattern=r"^[\w.:-]+$")
     ]
