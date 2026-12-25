@@ -17,6 +17,13 @@ class LinkNotAllowedException(HTTPException):
         )
 
 
+class UnreadableColorsException(HTTPException):
+    def __init__(self, problem: str):
+        super().__init__(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problem
+        )
+
+
 class BeingSentException(HTTPException):
     def __init__(self):
         super().__init__(

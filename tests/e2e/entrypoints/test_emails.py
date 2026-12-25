@@ -49,6 +49,25 @@ async def test_what_arrives(client, mailbox):
     assert "Tests &amp; Co" in html
 
 
+async def test_colors_of_a_request(client, mailbox):
+    palette = {"accent": "#ffd400", "dark": {"surface": "#0b1614"}}
+    assert (await send(client, palette=palette)).status_code == 200
+    await send(client)
+    changed, normal = (
+        message.get_body(("html",)).get_content() for message in mailbox.messages
+    )
+    for color in ("#ffd400", "#0b1614"):
+        assert color in changed and color not in normal
+
+
+@pytest.mark.parametrize(
+    "palette", [{"accent": "red"}, {"text": "#ffffff"}, {"accent": '"><script>'}]
+)
+async def test_wrong_colors(client, mailbox, palette):
+    assert (await send(client, palette=palette)).status_code == 422
+    assert mailbox.messages == []
+
+
 @pytest.mark.parametrize("template", ["confirm-email", "password-changed"])
 async def test_other_templates(client, mailbox, template):
     link = None if template == "password-changed" else LINK

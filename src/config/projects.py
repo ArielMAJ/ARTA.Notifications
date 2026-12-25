@@ -11,7 +11,10 @@ from pydantic import (
     Field,
     TypeAdapter,
     ValidationError,
+    model_validator,
 )
+
+from src.config.palette import DEFAULT_ACCENT, Color, Palette, mix
 
 
 def _origin(value: str) -> str:
@@ -32,13 +35,24 @@ class Project(BaseModel):
     api_key: Annotated[str, Field(min_length=32)]
     name: Annotated[str, Field(min_length=1, max_length=60, pattern=r"^[^\r\n<>\"]+$")]
     """As people see it, in the sender and in the text"""
-    color: Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")] = "#1f5fae"
-    """Of the button, with white text on it"""
+    color: Color = DEFAULT_ACCENT
+    """The accent, for who doesn't need to choose the other colors"""
+    palette: Palette | None = None
+    """Every color of the emails. A request can change them for one email"""
     origins: Annotated[
         list[Annotated[str, AfterValidator(_origin)]], Field(min_length=1)
     ]
     """Links of the emails can only go to these sites"""
     reply_to: EmailStr | None = None
+
+    @model_validator(mode="after")
+    def _has_readable_colors(self) -> "Project":
+        self.colors()
+        return self
+
+    def colors(self, palette: Palette | None = None) -> dict[str, dict[str, str]]:
+        """In light and dark mode, with what a request changes."""
+        return mix(Palette(accent=self.color), self.palette, palette)
 
 
 def read_projects(text: str) -> list[Project]:
