@@ -60,6 +60,8 @@ _html = Environment(
 )
 _text = Environment(
     loader=FileSystemLoader(FOLDER),
+    # Plain text, where nothing is HTML. The HTML version escapes everything
+    # nosemgrep: python.jinja2.security.audit.autoescape-disabled-false.incorrect-autoescape-disabled
     autoescape=False,
     undefined=StrictUndefined,
     trim_blocks=True,
