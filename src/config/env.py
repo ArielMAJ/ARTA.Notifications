@@ -92,7 +92,9 @@ class Config:
 
     DATABASE: DatabaseConfig = DatabaseConfig()
 
-    PROJECTS: list[Project] = read_projects(os.getenv("PROJECTS", ""))
+    PROJECTS: list[Project] = read_projects(
+        os.getenv("PROJECTS", ""), os.getenv("MORE_PROJECTS", "")
+    )
     MAIL: MailConfig = MailConfig()
 
     # Emails that went out or may have gone out. Refused ones don't count

@@ -1,5 +1,7 @@
 """The projects that can send emails, each one with its key, name and look."""
 
+import secrets
+from hashlib import sha256
 from typing import Annotated
 from urllib.parse import urlsplit
 
@@ -27,13 +29,20 @@ def _origin(value: str) -> str:
     return f"{parts.scheme}://{parts.netloc}".lower()
 
 
+def _hash(key: str) -> str:
+    """Enough for keys that are long and random."""
+    return sha256(key.encode()).hexdigest()
+
+
 class Project(BaseModel):
     # So that a wrong key isn't shown in the error
     model_config = ConfigDict(hide_input_in_errors=True, extra="forbid")
 
     id: Annotated[str, Field(pattern=r"^[a-z0-9-]{1,40}$")]
     """Separates what each project sent. Changing it begins again from zero."""
-    api_key: Annotated[str, Field(min_length=32)]
+    api_key: Annotated[str, Field(min_length=32)] | None = None
+    api_key_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
+    """In the place of the key. With it, nothing of the project is a secret"""
     name: Annotated[str, Field(min_length=1, max_length=60, pattern=r"^[^\r\n<>\"]+$")]
     """As people see it, in the sender and in the text"""
     color: Color = DEFAULT_ACCENT
@@ -49,6 +58,21 @@ class Project(BaseModel):
     reply_to: EmailStr | None = None
 
     @model_validator(mode="after")
+    def _has_one_key(self) -> "Project":
+        if (self.api_key is None) == (self.api_key_sha256 is None):
+            raise ValueError("A project has api_key or api_key_sha256")
+        return self
+
+    @property
+    def key_hash(self) -> str:
+        if self.api_key is None:
+            return self.api_key_sha256
+        return _hash(self.api_key)
+
+    def has_key(self, key: str) -> bool:
+        return secrets.compare_digest(_hash(key), self.key_hash)
+
+    @model_validator(mode="after")
     def _has_readable_colors(self) -> "Project":
         self.colors()
         return self
@@ -58,11 +82,22 @@ class Project(BaseModel):
         return mix(Palette(accent=self.color), self.palette, palette)
 
 
-def read_projects(text: str) -> list[Project]:
+def read_projects(*settings: str) -> list[Project]:
+    """Of every setting together. Two of them can't have the same id or key."""
+    projects = [project for text in settings for project in _read(text)]
+    for what in ("id", "key_hash"):
+        values = [getattr(project, what) for project in projects]
+        if len(set(values)) != len(values):
+            name = "id" if what == "id" else "api_key"
+            raise ValueError(f"PROJECTS is wrong. Two projects have the same {name}")
+    return projects
+
+
+def _read(text: str) -> list[Project]:
     if not text.strip():
         return []
     try:
-        projects = TypeAdapter(list[Project]).validate_json(text)
+        return TypeAdapter(list[Project]).validate_json(text)
     except ValidationError as error:
         problems = "; ".join(
             f"{'.'.join(map(str, problem['loc']))}: {problem['msg']}"
@@ -70,8 +105,3 @@ def read_projects(text: str) -> list[Project]:
         )
         # Without the original, which has the keys
         raise ValueError(f"PROJECTS is wrong. {problems}") from None
-    for field in ("id", "api_key"):
-        values = [getattr(project, field) for project in projects]
-        if len(set(values)) != len(values):
-            raise ValueError(f"PROJECTS is wrong. Two projects have the same {field}")
-    return projects
