@@ -1,4 +1,3 @@
-import secrets
 from typing import Annotated
 
 from fastapi import Depends, Header, Request
@@ -16,7 +15,7 @@ def project_dependency(
     found = None
     # Always all of them, so the time it takes says nothing
     for project in Config.PROJECTS:
-        if secrets.compare_digest(api_key.encode(), project.api_key.encode()):
+        if project.has_key(api_key):
             found = project
     if not found:
         WRONG_KEYS.consume(address_of(request))

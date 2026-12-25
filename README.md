@@ -98,6 +98,8 @@ One line for each email: which project and template, when, how it ended, and a h
 
 Everything is in [.env.example](.env.example). On a server, `PROJECTS` and `SMTP_PASSWORD` are secrets.
 
+A project can have `api_key_sha256`, the SHA-256 of its key, in the place of `api_key`. Put those in `MORE_PROJECTS`: it has no secret, so it doesn't have to be one on the server, and adding a project doesn't need the keys of the others.
+
 To use another mail server, change only the `SMTP_*` settings. The password never travels without encryption.
 
 `MAX_PER_HOUR` and `MAX_PER_DAY` are for all projects together, as they share the mail server.
