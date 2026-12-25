@@ -11,7 +11,10 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from src.config.env import Config
 from src.config.projects import Project
-from src.exceptions.http_exceptions import LinkNotAllowedException
+from src.exceptions.http_exceptions import (
+    LinkNotAllowedException,
+    UnreadableColorsException,
+)
 from src.schemas.email_schema import EmailRequest
 
 
@@ -91,7 +94,7 @@ def write(project: Project, request: EmailRequest) -> EmailMessage:
     names = {"project": project.name, "someone": request.from_name or "Someone"}
     values = {
         "project": project.name,
-        "color": project.color,
+        **_colors(project, request),
         "name": request.name,
         "title": template.title,
         "text": template.text.format(**names),
@@ -117,6 +120,13 @@ def write(project: Project, request: EmailRequest) -> EmailMessage:
         _html.get_template("email.html").render(values), subtype="html"
     )
     return message
+
+
+def _colors(project: Project, request: EmailRequest) -> dict[str, dict[str, str]]:
+    try:
+        return project.colors(request.palette)
+    except ValueError as problem:
+        raise UnreadableColorsException(str(problem)) from None
 
 
 def require_allowed(project: Project, link: str | None) -> None:

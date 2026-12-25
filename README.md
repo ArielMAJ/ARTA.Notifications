@@ -31,10 +31,34 @@ curl http://localhost:3006/emails -H "API-KEY: $KEY" -H "Content-Type: applicati
 | --- | --- |
 | 200 `sent` or `already_sent` | The mail server took it, now or before |
 | 409 | The same request is being sent now, or nobody knows if it was sent |
-| 422 | Something is wrong, such as a link to another site |
+| 422 | Something is wrong, such as a link to another site or colors that are hard to read |
 | 429 | Too many emails, to this address or in total |
 | 502 | Not sent. Repeat it with the same `idempotency_key` |
 | 504 | The mail server went silent, so it may have been sent. A new `idempotency_key` sends another one |
+
+### Colors
+
+Each project has a `color`, or a whole `palette`, in `PROJECTS`. A request can also send a `palette`, which changes only that email:
+
+```json
+"palette": {
+  "accent": "#0f766e",
+  "background": "#ecf5f3",
+  "surface": "#ffffff",
+  "text": "#12302c",
+  "muted": "#4c6662",
+  "dark": { "accent": "#5eead4", "background": "#0b1614", "surface": "#13211e" }
+}
+```
+
+| Color | Where |
+| --- | --- |
+| `accent` | The button, the letter of the project and the line over the card. The text over it is white or black, whichever is readable |
+| `background`, `surface` | Behind the card, and the card |
+| `text`, `muted` | The text, and the small text |
+| `dark` | The same ones for people who use dark mode, in the mail apps that support it |
+
+All of them are optional, as `#rrggbb`. What is missing comes from the project, and then from the defaults. A text that would be hard to read over its background (contrast under 4.5) is refused with a 422.
 
 **The same `idempotency_key` never sends twice**, even with many requests at once.
 
