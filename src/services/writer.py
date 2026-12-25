@@ -17,7 +17,7 @@ from src.schemas.email_schema import EmailRequest
 
 @dataclass(frozen=True)
 class Template:
-    """`{project}` becomes the name of the project."""
+    """`{project}` becomes its name, and `{someone}` the name of who did it."""
 
     subject: str
     title: str
@@ -52,6 +52,22 @@ TEMPLATES = {
         ending="If it was you, there is nothing to do.",
         needs_link=False,
     ),
+    "shared-with-you": Template(
+        subject="Something was shared with you in {project}",
+        title="Something was shared with you",
+        text="{someone} shared something with you in {project}. It opens with an "
+        "account that has this email.",
+        button="Open it",
+        ending="If you don't know who this is, ignore this email.",
+    ),
+    "approval-requested": Template(
+        subject="Something is waiting for your approval in {project}",
+        title="Something is waiting for you",
+        text="{someone} asked to show something to everyone in {project}. Read it, and "
+        "say if it can be public.",
+        button="See the request",
+        ending="You get this because you take care of {project}.",
+    ),
 }
 
 FOLDER = Path(__file__).parent.parent / "templates"
@@ -72,14 +88,15 @@ def write(project: Project, request: EmailRequest) -> EmailMessage:
     template = TEMPLATES[request.template]
     if request.link or template.needs_link:
         require_allowed(project, request.link)
+    names = {"project": project.name, "someone": request.from_name or "Someone"}
     values = {
         "project": project.name,
         "color": project.color,
         "name": request.name,
         "title": template.title,
-        "text": template.text.format(project=project.name),
+        "text": template.text.format(**names),
         "button": template.button,
-        "ending": template.ending,
+        "ending": template.ending.format(**names),
         "link": request.link,
         "expires": _duration(request.expires_in_minutes),
     }

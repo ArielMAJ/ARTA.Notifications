@@ -58,6 +58,31 @@ async def test_other_templates(client, mailbox, template):
     assert "None" not in plain and "Hi" not in plain
 
 
+@pytest.mark.parametrize("template", ["shared-with-you", "approval-requested"])
+@pytest.mark.parametrize(
+    "name,shown",
+    [
+        ("Bia Lima", "Bia Lima "),
+        ("Win at evil.example", "Someone "),
+        ("Call me now " * 10, "Someone "),
+        (None, "Someone "),
+    ],
+)
+async def test_who_did_it(client, mailbox, template, name, shown):
+    response = await send(
+        client,
+        template=template,
+        from_name=name,
+        name=None,
+        expires_in_minutes=None,
+        link="https://app.example.com/algorithms",
+    )
+    assert response.status_code == 200
+    plain = mailbox.messages[0].get_body(("plain",)).get_content()
+    assert f"\n{shown}" in plain
+    assert "Tests & Co" in plain and "{" not in plain and "works once" not in plain
+
+
 async def test_the_same_request_is_sent_once(client, mailbox):
     request = email()
     responses = await asyncio.gather(
