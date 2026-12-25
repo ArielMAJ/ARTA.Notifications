@@ -1,10 +1,14 @@
 {{ title }}
 
-{% if name %}
-Hi {{ name }},
+{% if hello %}
+{{ hello }}
 
 {% endif %}
 {{ text }}
+{% if item %}
+
+{{ item }}
+{% endif %}
 {% if link %}
 
 {{ button }}:
@@ -12,7 +16,7 @@ Hi {{ name }},
 {% endif %}
 {% if link and expires %}
 
-This link works once, for {{ expires }}.
+{{ expires }}
 {% endif %}
 
 {{ ending }}

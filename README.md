@@ -24,8 +24,8 @@ curl http://localhost:3006/emails -H "API-KEY: $KEY" -H "Content-Type: applicati
 | `confirm-email` | Needed |
 | `reset-password` | Needed |
 | `password-changed` | Optional, to where a person who didn't do it can act |
-| `shared-with-you` | Needed. `from_name` is who shared it |
-| `approval-requested` | Needed. `from_name` is who asked |
+| `shared-with-you` | Needed. `from_name` is who shared it, and `item` is what |
+| `approval-requested` | Needed. `from_name` is who asked, and `item` is what for |
 
 | Answer | Meaning |
 | --- | --- |
@@ -35,6 +35,32 @@ curl http://localhost:3006/emails -H "API-KEY: $KEY" -H "Content-Type: applicati
 | 429 | Too many emails, to this address or in total |
 | 502 | Not sent. Repeat it with the same `idempotency_key` |
 | 504 | The mail server went silent, so it may have been sent. A new `idempotency_key` sends another one |
+
+### What it is about
+
+`item` makes an email say what was shared, instead of "something":
+
+```json
+"from_name": "Bia Lima",
+"item": {
+  "kind": { "en": "an algorithm", "pt-BR": "um algoritmo", "es": "un algoritmo" },
+  "name": "Best fit"
+}
+```
+
+"Bia Lima shared an algorithm with you: Best fit". The `kind` goes in the middle of a text, so it has its article, in each language. Both are optional. A name that could pass for a link is left out.
+
+### Languages
+
+Every email exists in English (`en`), Brazilian Portuguese (`pt-BR`) and Spanish (`es`). Send the `language` of who gets the email:
+
+```json
+"language": "pt-BR"
+```
+
+`pt-PT` gets Portuguese and `es-MX` gets Spanish. Without a `language`, or with one that doesn't exist here, it is the `language` of the project in `PROJECTS`, and then English.
+
+To add one, copy a file of [src/languages](src/languages) and translate it. The tests say if something is missing.
 
 ### Colors
 

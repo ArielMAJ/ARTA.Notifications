@@ -1,0 +1,48 @@
+{
+  "someone": "Alguien",
+  "something": "algo",
+  "hello": "Hola, {name}:",
+  "expires": "Este enlace funciona una vez, durante {time}.",
+  "fallback": "Si el botón no funciona, abre esta dirección:",
+  "minute": "{amount} minuto",
+  "minutes": "{amount} minutos",
+  "hour": "{amount} hora",
+  "hours": "{amount} horas",
+  "templates": {
+    "confirm-email": {
+      "subject": "Confirma tu correo en {project}",
+      "title": "Confirma tu correo",
+      "text": "Alguien creó una cuenta en {project} con esta dirección. Si fuiste tú, confírmala para usar todo.",
+      "ending": "Si no fuiste tú, ignora este correo.",
+      "button": "Confirmar correo"
+    },
+    "reset-password": {
+      "subject": "Elige una nueva contraseña en {project}",
+      "title": "Elige una nueva contraseña",
+      "text": "Alguien pidió cambiar la contraseña de tu cuenta en {project}.",
+      "ending": "Si no fuiste tú, ignora este correo. Tu contraseña sigue igual.",
+      "button": "Elegir nueva contraseña"
+    },
+    "password-changed": {
+      "subject": "Tu contraseña en {project} cambió",
+      "title": "Tu contraseña cambió",
+      "text": "La contraseña de tu cuenta en {project} se acaba de cambiar, y se cerró la sesión en todos los dispositivos.",
+      "ending": "Si fuiste tú, no tienes que hacer nada.",
+      "button": "No fui yo"
+    },
+    "shared-with-you": {
+      "subject": "{someone} compartió {what} contigo",
+      "title": "{someone} compartió {what} contigo",
+      "text": "{someone} compartió {what} contigo en {project}. Se abre con una cuenta que tenga este correo.",
+      "ending": "Si no conoces a esta persona, ignora este correo.",
+      "button": "Abrir"
+    },
+    "approval-requested": {
+      "subject": "{someone} quiere publicar {what}",
+      "title": "{someone} quiere publicar {what}",
+      "text": "{someone} pidió mostrar {what} a todos en {project}. Léelo y di si puede ser público.",
+      "ending": "Recibes esto porque cuidas de {project}.",
+      "button": "Ver la solicitud"
+    }
+  }
+}
