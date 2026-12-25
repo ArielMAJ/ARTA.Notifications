@@ -48,10 +48,16 @@ def settings(monkeypatch):
     monkeypatch.setattr(rate_limits.REQUESTS, "_windows", {})
 
 
+@pytest.fixture(scope="session")
+async def app():
+    """One for all the tests, as each app connects to the database by itself."""
+    return get_app()
+
+
 @pytest.fixture
-async def client(clean_database):
+async def client(app, clean_database):
     async with AsyncClient(
-        transport=ASGITransport(app=get_app()),
+        transport=ASGITransport(app=app),
         base_url="http://test",
         headers={"API-KEY": KEY},
         timeout=60,
