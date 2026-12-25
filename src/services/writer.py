@@ -13,10 +13,11 @@ from src.config.env import Config
 from src.config.projects import Project
 from src.exceptions.http_exceptions import (
     LinkNotAllowedException,
+    ReportNotAllowedException,
     UnreadableColorsException,
 )
 from src.languages import LANGUAGES, closest
-from src.schemas.email_schema import EmailRequest, Item
+from src.schemas.email_schema import EmailRequest, Item, ReportRequest
 
 NO_LINK_NEEDED = {"password-changed"}
 
@@ -66,6 +67,36 @@ def write(project: Project, request: EmailRequest) -> EmailMessage:
         sender=project.name,
         # What it is about goes last, as phones only show the beginning
         subject=": ".join(filter(None, (template["subject"], values["item"]))),
+        values=values,
+        reply_to=project.reply_to,
+    )
+
+
+def write_report(project: Project, request: ReportRequest) -> EmailMessage:
+    if not project.can_report_to(request.to):
+        raise ReportNotAllowedException()
+    if request.link:
+        require_allowed(project, request.link)
+    language = closest(request.language, project.language)
+    values = {
+        "project": project.name,
+        **project.colors(),
+        "language": language,
+        "title": request.title,
+        "text": request.text,
+        "hello": None,
+        "item": None,
+        "details": request.parts,
+        "link": request.link,
+        "button": request.button,
+        "ending": request.ending,
+        "expires": None,
+        "fallback": LANGUAGES[language]["fallback"],
+    }
+    return compose(
+        to=request.to,
+        sender=project.name,
+        subject=request.subject,
         values=values,
         reply_to=project.reply_to,
     )

@@ -3,7 +3,6 @@ from datetime import datetime, timedelta
 from email.message import EmailMessage
 from typing import Literal
 
-from fastapi import HTTPException
 from fastapi_async_sqlalchemy import db
 from loguru import logger
 from sqlalchemy import func, select, text, update
@@ -17,11 +16,11 @@ from src.exceptions.http_exceptions import (
     NotSentException,
     TooManyEmailsException,
 )
-from src.schemas.email_schema import EmailRequest
+from src.schemas.email_schema import EmailRequest, ReportRequest
 from src.services import mail_server, writer
 
-OWNER = "_owner"
-"""Instead of a project, whose id can't have this"""
+REPORT = "report"
+"""In the place of the template"""
 
 
 class EmailService:
@@ -45,21 +44,18 @@ class EmailService:
         return "sent"
 
     @classmethod
-    async def send_to_owner(
-        cls, message: EmailMessage, template: str, key: str
-    ) -> bool:
-        """
-        What the platform tells who takes care of it. If it can't go now, it is asked for
-        again later. True when it was sent, now or before.
-        """
-        try:
-            email_id = await cls._reserve(OWNER, template, key, message["To"])
-            if email_id is not None:
-                await cls._deliver(email_id, message)
-        except HTTPException as problem:
-            logger.error(f"The {template} email waits: {problem.detail}")
-            return False
-        return True
+    async def report(
+        cls, project: Project, request: ReportRequest
+    ) -> Literal["sent", "already_sent"]:
+        message = writer.write_report(project, request)
+        email_id = await cls._reserve(
+            project.id, REPORT, request.idempotency_key, request.to
+        )
+        if email_id is None:
+            return "already_sent"
+        await cls._deliver(email_id, message)
+        logger.info(f"Report {email_id} sent: {project.id}")
+        return "sent"
 
     @classmethod
     async def _deliver(cls, email_id: int, message: EmailMessage) -> None:
@@ -91,7 +87,7 @@ class EmailService:
             raise BeingSentException()
 
         recipient = cls._hash(to)
-        await cls._require_room(recipient, project)
+        await cls._require_room(recipient, template)
         now = datetime.utcnow()
         if email:
             await email.update(
@@ -122,17 +118,20 @@ class EmailService:
         await db.session.commit()
 
     @classmethod
-    async def _require_room(cls, recipient: str, project: str) -> None:
+    async def _require_room(cls, recipient: str, template: str) -> None:
         hour, day = timedelta(hours=1), timedelta(days=1)
-        if project == OWNER:
+        if template == REPORT:
             # Never the room of the ones that people wait for, such as a new password
-            own = [EmailModel.project == OWNER]
+            own = [EmailModel.template == REPORT]
             limits = (
-                (hour, Config.MAX_PER_HOUR // 2, "to the owner", own),
-                (day, Config.MAX_PER_DAY // 2, "to the owner", own),
+                (hour, Config.MAX_PER_HOUR // 2, "in reports", own),
+                (day, Config.MAX_PER_DAY // 2, "in reports", own),
             )
         else:
-            same = [EmailModel.recipient_hash == recipient, EmailModel.project != OWNER]
+            same = [
+                EmailModel.recipient_hash == recipient,
+                EmailModel.template != REPORT,
+            ]
             limits = (
                 (hour, Config.MAX_PER_RECIPIENT_PER_HOUR, "to this address", same),
                 (day, Config.MAX_PER_RECIPIENT_PER_DAY, "to this address", same),
