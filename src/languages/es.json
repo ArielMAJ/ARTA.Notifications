@@ -3,6 +3,7 @@
   "something": "algo",
   "hello": "Hola, {name}:",
   "expires": "Este enlace es válido durante {time} y para un solo uso.",
+  "code_expires": "Este código es válido durante {time} y para un solo uso.",
   "fallback": "Si el botón no funciona, abra esta dirección:",
   "minute": "{amount} minuto",
   "minutes": "{amount} minutos",
@@ -29,6 +30,20 @@
       "text": "La contraseña de su cuenta en {project} fue cambiada, y todas las sesiones fueron cerradas.",
       "ending": "Si usted hizo este cambio, no se requiere ninguna acción.",
       "button": "No reconozco este cambio"
+    },
+    "login-code": {
+      "subject": "Su código para {project}",
+      "title": "Confirme su identidad",
+      "text": "Use este código para conectar una nueva forma de inicio de sesión a su cuenta en {project}. Introdúzcalo solo en la página donde lo solicitó.",
+      "ending": "No comparta este código. Si usted no lo solicitó, ignore este correo. Su cuenta no cambiará.",
+      "button": "Abrir"
+    },
+    "login-connected": {
+      "subject": "Nueva forma de inicio de sesión conectada a su cuenta en {project}",
+      "title": "Nueva forma de inicio de sesión conectada",
+      "text": "Se conectó una nueva forma de inicio de sesión a su cuenta en {project}, que ya puede usarse para acceder.",
+      "ending": "Si usted hizo este cambio, no se requiere ninguna acción. De lo contrario, desconéctela en la página de su cuenta y defina una nueva contraseña.",
+      "button": "Revisar cuenta"
     },
     "shared-with-you": {
       "subject": "{someone} compartió {what} con usted",

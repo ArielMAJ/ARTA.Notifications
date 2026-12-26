@@ -20,7 +20,7 @@ from src.exceptions.http_exceptions import (
 from src.languages import LANGUAGES, closest
 from src.schemas.email_schema import EmailRequest, Item, ReportRequest
 
-NO_LINK_NEEDED = {"password-changed"}
+NO_LINK_NEEDED = {"password-changed", "login-code", "login-connected"}
 
 FOLDER = Path(__file__).parent.parent / "templates"
 _html = Environment(
@@ -70,9 +70,10 @@ def write(project: Project, request: EmailRequest) -> EmailMessage:
         "language": language,
         "hello": request.name and words["hello"].format(name=request.name),
         "item": request.item and request.item.name,
+        "code": request.code,
         "details": [],
         "link": request.link,
-        "expires": _expires(request.expires_in_minutes, words),
+        "expires": _expires(request, words),
         "fallback": words["fallback"],
     }
 
@@ -108,6 +109,7 @@ def write_report(project: Project, request: ReportRequest) -> EmailMessage:
         "text": request.text,
         "hello": None,
         "item": None,
+        "code": None,
         "details": request.parts,
         "link": request.link,
         "button": request.button,
@@ -178,9 +180,11 @@ def _what(item: Item | None, language: str) -> str | None:
     return kinds.get(closest(language, among=kinds))
 
 
-def _expires(minutes: int | None, words: dict[str, Any]) -> str | None:
-    if minutes is None:
+def _expires(request: EmailRequest, words: dict[str, Any]) -> str | None:
+    """Of the link or of the code. Without any of them there is nothing to say."""
+    minutes = request.expires_in_minutes
+    if minutes is None or not (request.link or request.code):
         return None
     amount, unit = (minutes, "minute") if minutes % 60 else (minutes // 60, "hour")
     time = words[unit if amount == 1 else f"{unit}s"].format(amount=amount)
-    return words["expires"].format(time=time)
+    return words["code_expires" if request.code else "expires"].format(time=time)

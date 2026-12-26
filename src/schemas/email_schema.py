@@ -18,6 +18,8 @@ TemplateName = Literal[
     "confirm-email",
     "reset-password",
     "password-changed",
+    "login-code",
+    "login-connected",
     "shared-with-you",
     "approval-requested",
 ]
@@ -97,16 +99,24 @@ class EmailRequest(BaseModel):
     ] = None
     """Of who did what the email is about"""
     item: Item | None = None
-    """What was shared, or waits for approval"""
+    """What was shared, waits for approval, or was connected"""
+    code: Annotated[str | None, Field(pattern=r"^[0-9]{4,10}$")] = None
+    """To write in the page that asked for it. Only in `login-code`, never in the subject"""
     link: Annotated[str | None, Field(max_length=2000)] = None
     """Needed by the templates with a button. Only to the origins of the project"""
     expires_in_minutes: Annotated[int | None, Field(ge=1, le=60 * 24 * 30)] = None
-    """When the link stops working, to say it in the email"""
+    """When the link or the code stops working, to say it in the email"""
     language: LanguageTag | None = None
     """Of the person who gets it. Without it, or without that one, the project's"""
     palette: Palette | None = None
     """Colors of only this email, over the ones of the project"""
     idempotency_key: IdempotencyKey
+
+    @model_validator(mode="after")
+    def _only_one_template_has_a_code(self) -> "EmailRequest":
+        if (self.template == "login-code") != (self.code is not None):
+            raise ValueError("A code goes in `login-code`, which needs one")
+        return self
 
 
 def _one_line(text: str) -> str:
