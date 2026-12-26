@@ -17,6 +17,14 @@ class LinkNotAllowedException(HTTPException):
         )
 
 
+class ReportNotAllowedException(HTTPException):
+    def __init__(self):
+        super().__init__(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This project can't send reports to this address",
+        )
+
+
 class UnreadableColorsException(HTTPException):
     def __init__(self, problem: str):
         super().__init__(

@@ -13,10 +13,11 @@ from src.config.env import Config
 from src.config.projects import Project
 from src.exceptions.http_exceptions import (
     LinkNotAllowedException,
+    ReportNotAllowedException,
     UnreadableColorsException,
 )
 from src.languages import LANGUAGES, closest
-from src.schemas.email_schema import EmailRequest, Item
+from src.schemas.email_schema import EmailRequest, Item, ReportRequest
 
 NO_LINK_NEEDED = {"password-changed"}
 
@@ -55,23 +56,71 @@ def write(project: Project, request: EmailRequest) -> EmailMessage:
         "language": language,
         "hello": request.name and words["hello"].format(name=request.name),
         "item": request.item and request.item.name,
+        "details": [],
         "link": request.link,
         "expires": _expires(request.expires_in_minutes, words),
         "fallback": words["fallback"],
     }
 
-    sender = Config.MAIL.FROM
+    return compose(
+        to=request.to,
+        sender=project.name,
+        # What it is about goes last, as phones only show the beginning
+        subject=": ".join(filter(None, (template["subject"], values["item"]))),
+        values=values,
+        reply_to=project.reply_to,
+    )
+
+
+def write_report(project: Project, request: ReportRequest) -> EmailMessage:
+    if not project.can_report_to(request.to):
+        raise ReportNotAllowedException()
+    if request.link:
+        require_allowed(project, request.link)
+    language = closest(request.language, project.language)
+    values = {
+        "project": project.name,
+        **project.colors(),
+        "language": language,
+        "title": request.title,
+        "text": request.text,
+        "hello": None,
+        "item": None,
+        "details": request.parts,
+        "link": request.link,
+        "button": request.button,
+        "ending": request.ending,
+        "expires": None,
+        "fallback": LANGUAGES[language]["fallback"],
+    }
+    return compose(
+        to=request.to,
+        sender=project.name,
+        subject=request.subject,
+        values=values,
+        reply_to=project.reply_to,
+    )
+
+
+def compose(
+    *,
+    to: str,
+    sender: str,
+    subject: str,
+    values: dict[str, Any],
+    reply_to: str | None = None,
+) -> EmailMessage:
+    address = Config.MAIL.FROM
     message = EmailMessage()
-    # What it is about goes last, as phones only show the beginning
-    message["Subject"] = ": ".join(filter(None, (template["subject"], values["item"])))
-    message["From"] = Address(display_name=project.name, addr_spec=sender)
-    message["To"] = request.to
+    message["Subject"] = subject
+    message["From"] = Address(display_name=sender, addr_spec=address)
+    message["To"] = to
     message["Date"] = formatdate()
-    message["Message-ID"] = make_msgid(domain=sender.rpartition("@")[2])
+    message["Message-ID"] = make_msgid(domain=address.rpartition("@")[2])
     # So that nobody's "out of office" answers it
     message["Auto-Submitted"] = "auto-generated"
-    if project.reply_to:
-        message["Reply-To"] = project.reply_to
+    if reply_to:
+        message["Reply-To"] = reply_to
     message.set_content(_text.get_template("email.txt").render(values))
     message.add_alternative(
         _html.get_template("email.html").render(values), subtype="html"

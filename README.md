@@ -90,6 +90,26 @@ All of them are optional, as `#rrggbb`. What is missing comes from the project, 
 
 `GET /mail-server` says if the mail server takes the user and password, without sending anything.
 
+## Reports
+
+`POST /reports` is for what a service tells who takes care of it, such as [ARTA.Alerts](https://github.com/ArielMAJ/ARTA.Alerts). The project writes the whole text, so it only goes to the addresses in the `reports_to` of that project. Without them, the answer is 403.
+
+```json
+{
+  "to": "owner@example.com",
+  "subject": "New account in My app",
+  "title": "New account in My app",
+  "text": "It is number 1.",
+  "parts": [{ "title": "1. Ana Souza", "rows": [["App", "My app"]] }],
+  "link": "https://app.example.com/alerts",
+  "button": "Open the alerts",
+  "ending": "You get this because you take care of My app.",
+  "idempotency_key": "signups:1-1"
+}
+```
+
+The answers are the ones of `/emails`. Reports never use more than half of `MAX_PER_HOUR` and `MAX_PER_DAY`, so that a new password always has room.
+
 ## What it keeps
 
 One line for each email: which project and template, when, how it ended, and a hash of the address, to count. Links and addresses are never saved or logged.

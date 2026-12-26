@@ -56,6 +56,8 @@ class Project(BaseModel):
     ]
     """Links of the emails can only go to these sites"""
     reply_to: EmailStr | None = None
+    reports_to: Annotated[list[EmailStr], Field(max_length=10)] = []
+    """Who gets reports, which have any text. Only for the ones who take care of it"""
 
     @model_validator(mode="after")
     def _has_one_key(self) -> "Project":
@@ -68,6 +70,9 @@ class Project(BaseModel):
         if self.api_key is None:
             return self.api_key_sha256
         return _hash(self.api_key)
+
+    def can_report_to(self, address: str) -> bool:
+        return address.lower() in {one.lower() for one in self.reports_to}
 
     def has_key(self, key: str) -> bool:
         return secrets.compare_digest(_hash(key), self.key_hash)
