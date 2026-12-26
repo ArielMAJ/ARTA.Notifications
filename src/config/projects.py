@@ -20,6 +20,9 @@ from src.config.palette import DEFAULT_ACCENT, Color, Palette, mix
 from src.languages import DEFAULT, LanguageTag
 
 
+NAME = r"^[^\r\n<>\"]+$"
+
+
 def _origin(value: str) -> str:
     parts = urlsplit(value)
     if parts.scheme not in ("http", "https") or not parts.netloc:
@@ -43,7 +46,7 @@ class Project(BaseModel):
     api_key: Annotated[str, Field(min_length=32)] | None = None
     api_key_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
     """In the place of the key. With it, nothing of the project is a secret"""
-    name: Annotated[str, Field(min_length=1, max_length=60, pattern=r"^[^\r\n<>\"]+$")]
+    name: Annotated[str, Field(min_length=1, max_length=60, pattern=NAME)]
     """As people see it, in the sender and in the text"""
     color: Color = DEFAULT_ACCENT
     """The accent, for who doesn't need to choose the other colors"""
@@ -77,6 +80,18 @@ class Project(BaseModel):
     def has_key(self, key: str) -> bool:
         return secrets.compare_digest(_hash(key), self.key_hash)
 
+    def speaking_for(self, app: "SpokenApp") -> "Project":
+        """The same project, with the name and the links of that app."""
+        if app.url in self.origins:
+            return self  # It is its own app, which has its look here
+        return Project(
+            id=self.id,
+            api_key_sha256=self.key_hash,
+            name=app.name,
+            origins=[app.url],
+            language=self.language,
+        )
+
     @model_validator(mode="after")
     def _has_readable_colors(self) -> "Project":
         self.colors()
@@ -85,6 +100,16 @@ class Project(BaseModel):
     def colors(self, palette: Palette | None = None) -> dict[str, dict[str, str]]:
         """In light and dark mode, with what a request changes."""
         return mix(Palette(accent=self.color), self.palette, palette)
+
+
+class SpokenApp(BaseModel):
+    """An app that isn't here, in the emails that a project sends for it."""
+
+    model_config = ConfigDict(hide_input_in_errors=True, extra="forbid")
+
+    name: Annotated[str, Field(min_length=1, max_length=60, pattern=NAME)]
+    url: Annotated[str, Field(max_length=255), AfterValidator(_origin)]
+    """Links of its emails can only go there"""
 
 
 def read_projects(*settings: str) -> list[Project]:
