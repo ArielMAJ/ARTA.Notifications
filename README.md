@@ -92,7 +92,7 @@ All of them are optional, as `#rrggbb`. What is missing comes from the project, 
 
 ## Reports
 
-`POST /reports` is for what a service tells who takes care of it, such as [ARTA.Alerts](https://github.com/ArielMAJ/ARTA.Alerts). The project writes the whole text, so it only goes to the addresses in the `reports_to` of that project. Without them, the answer is 403.
+`POST /reports` is for what a service tells who takes care of it, such as each new account of [ARTA.SSO](https://github.com/ArielMAJ/ARTA.SSO). The project writes the whole text, so it only goes to addresses in the settings of this service: without `to`, to `REPORTS_TO`, and with it, to one in the `reports_to` of that project. Any other gets a 403.
 
 ```json
 {

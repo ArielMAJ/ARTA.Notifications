@@ -26,7 +26,7 @@ async def send_email(project: CurrentProject, request: EmailRequest):
 async def send_report(project: CurrentProject, request: ReportRequest):
     """
     Like `/emails`, for who takes care of the project. The project writes the text, so it
-    only goes to the addresses in its `reports_to`.
+    only goes to the addresses in its `reports_to`, or to `REPORTS_TO` without one.
     """
     return EmailResult(status=await EmailService.report(project, request))
 

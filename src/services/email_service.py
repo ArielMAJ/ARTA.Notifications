@@ -49,7 +49,7 @@ class EmailService:
     ) -> Literal["sent", "already_sent"]:
         message = writer.write_report(project, request)
         email_id = await cls._reserve(
-            project.id, REPORT, request.idempotency_key, request.to
+            project.id, REPORT, request.idempotency_key, message["To"]
         )
         if email_id is None:
             return "already_sent"

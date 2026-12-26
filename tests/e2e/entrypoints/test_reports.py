@@ -92,3 +92,15 @@ async def test_leaves_room_for_the_ones_that_people_wait_for(
         "idempotency_key": "password-1",
     }
     assert (await client.post("/emails", json=password)).status_code == 200
+
+
+async def test_without_an_address_it_goes_to_the_one_of_the_settings(
+    client, mailbox, monkeypatch
+):
+    monkeypatch.setattr(Config, "PROJECTS", [PROJECT])
+    assert (await report(client, to=None)).status_code == 403
+    monkeypatch.setattr(Config, "REPORTS_TO", "all@example.com")
+    assert (await report(client, to=None)).json() == {"status": "sent"}
+    # It opens nothing to a project that says an address
+    assert (await report(client, to="all@example.com")).status_code == 403
+    assert [message["To"] for message in mailbox.messages] == ["all@example.com"]

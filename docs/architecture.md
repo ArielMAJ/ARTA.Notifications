@@ -30,7 +30,7 @@ flowchart TD
 
 A project chooses one of the templates and can only put links to its own sites, so a key can't be used to send anything
 else. The exception is a report, whose text is of the project, and which only goes to the addresses in its settings
-(`reports_to`).
+(`REPORTS_TO`, or `reports_to` of the project).
 
 ## 3. How an email is sent
 
