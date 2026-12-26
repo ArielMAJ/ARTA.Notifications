@@ -98,7 +98,7 @@ A project in `SPEAK_FOR_APPS` can send emails of apps that aren't in `PROJECTS`,
 "app": { "name": "My app", "url": "https://my-app.example.com" }
 ```
 
-The app has to be in a subdomain of `APPS_DOMAIN`, with `https`. Any other gets a 403. An address that is already in the `origins` of the project keeps the look that the project has here.
+The app has to be in a subdomain of `APPS_DOMAIN`, with `https`. Any other gets a 403. An address that is already in the `origins` of the project needs none of this, and keeps the name and look that the project has here.
 
 ## Reports
 

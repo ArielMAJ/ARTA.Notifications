@@ -37,8 +37,8 @@ _text = Environment(
 
 
 def _who_speaks(project: Project, request: EmailRequest) -> Project:
-    if not request.app:
-        return project
+    if not request.app or request.app.url in project.origins:
+        return project  # Its own app, which has its name and look in the settings
     parts, domain = urlsplit(request.app.url), Config.APPS_DOMAIN
     # The exact host, so nothing like a user or a port passes for the domain
     is_ours = parts.scheme == "https" and parts.netloc.endswith(f".{domain}")
