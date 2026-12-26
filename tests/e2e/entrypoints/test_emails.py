@@ -38,13 +38,13 @@ async def test_what_arrives(client, mailbox):
     [message] = mailbox.messages
     assert message["To"] == "ana@example.com"
     assert message["From"] == "Tests & Co <no-reply@example.com>"
-    assert message["Subject"] == "Choose a new password for Tests & Co"
+    assert message["Subject"] == "Set a new password for Tests & Co"
     assert message["Message-ID"].endswith("@example.com>")
     plain = message.get_body(("plain",)).get_content()
     html = message.get_body(("html",)).get_content()
     for body in (plain, html):
         assert LINK in body
-        assert "Hi Ana Souza," in body
+        assert "Dear Ana Souza," in body
         assert "for 1 hour." in body
     assert "Tests &amp; Co" in html
 
@@ -181,8 +181,8 @@ async def test_a_name_cannot_be_a_link_or_code(client, mailbox):
     await send(client, name="Ana & Bia")
     first, second, third = mailbox.messages
     for message in (first, second):
-        assert "Hi " not in message.get_body(("plain",)).get_content()
-    assert "Hi Ana &amp; Bia," in third.get_body(("html",)).get_content()
+        assert "Dear " not in message.get_body(("plain",)).get_content()
+    assert "Dear Ana &amp; Bia," in third.get_body(("html",)).get_content()
 
 
 @pytest.mark.parametrize(

@@ -1,9 +1,9 @@
 {
   "someone": "Alguém",
   "something": "algo",
-  "hello": "Olá, {name}!",
-  "expires": "Este link funciona uma vez, por {time}.",
-  "fallback": "Se o botão não funcionar, abra este endereço:",
+  "hello": "Olá, {name}.",
+  "expires": "Este link é válido por {time} e para um único uso.",
+  "fallback": "Se o botão não funcionar, acesse este endereço:",
   "minute": "{amount} minuto",
   "minutes": "{amount} minutos",
   "hour": "{amount} hora",
@@ -12,37 +12,37 @@
     "confirm-email": {
       "subject": "Confirme seu e-mail em {project}",
       "title": "Confirme seu e-mail",
-      "text": "Alguém criou uma conta em {project} com este endereço. Se foi você, confirme para usar tudo.",
-      "ending": "Se não foi você, ignore este e-mail.",
+      "text": "Uma conta foi criada em {project} com este endereço de e-mail. Confirme-o para concluir seu cadastro.",
+      "ending": "Se você não criou esta conta, desconsidere este e-mail.",
       "button": "Confirmar e-mail"
     },
     "reset-password": {
-      "subject": "Escolha uma nova senha em {project}",
-      "title": "Escolha uma nova senha",
-      "text": "Alguém pediu para trocar a senha da sua conta em {project}.",
-      "ending": "Se não foi você, ignore este e-mail. Sua senha continua a mesma.",
-      "button": "Escolher nova senha"
+      "subject": "Defina uma nova senha em {project}",
+      "title": "Defina uma nova senha",
+      "text": "Recebemos uma solicitação para definir uma nova senha para sua conta em {project}.",
+      "ending": "Se você não fez esta solicitação, desconsidere este e-mail. Sua senha não será alterada.",
+      "button": "Definir nova senha"
     },
     "password-changed": {
       "subject": "Sua senha em {project} foi alterada",
       "title": "Sua senha foi alterada",
-      "text": "A senha da sua conta em {project} acabou de ser alterada, e todos os dispositivos foram desconectados.",
-      "ending": "Se foi você, não precisa fazer nada.",
-      "button": "Não fui eu"
+      "text": "A senha da sua conta em {project} foi alterada, e todas as sessões foram encerradas.",
+      "ending": "Se você fez esta alteração, nenhuma ação é necessária.",
+      "button": "Não reconheço esta alteração"
     },
     "shared-with-you": {
       "subject": "{someone} compartilhou {what} com você",
       "title": "{someone} compartilhou {what} com você",
-      "text": "{someone} compartilhou {what} com você em {project}. Para abrir, use uma conta com este e-mail.",
-      "ending": "Se você não conhece esta pessoa, ignore este e-mail.",
+      "text": "{someone} compartilhou {what} com você em {project}. Para acessar, entre com este endereço de e-mail.",
+      "ending": "Se você não reconhece o remetente, desconsidere este e-mail.",
       "button": "Abrir"
     },
     "approval-requested": {
-      "subject": "{someone} quer publicar {what}",
-      "title": "{someone} quer publicar {what}",
-      "text": "{someone} pediu para mostrar {what} a todos em {project}. Leia e diga se pode ser público.",
-      "ending": "Você recebeu isto porque cuida de {project}.",
-      "button": "Ver o pedido"
+      "subject": "Aprovação solicitada para {what}",
+      "title": "Solicitação de publicação",
+      "text": "{someone} solicitou a publicação de {what} em {project}. Sua análise é necessária.",
+      "ending": "Você recebeu este e-mail por ser administrador de {project}.",
+      "button": "Analisar solicitação"
     }
   }
 }

@@ -2,47 +2,47 @@
   "someone": "Alguien",
   "something": "algo",
   "hello": "Hola, {name}:",
-  "expires": "Este enlace funciona una vez, durante {time}.",
-  "fallback": "Si el botón no funciona, abre esta dirección:",
+  "expires": "Este enlace es válido durante {time} y para un solo uso.",
+  "fallback": "Si el botón no funciona, abra esta dirección:",
   "minute": "{amount} minuto",
   "minutes": "{amount} minutos",
   "hour": "{amount} hora",
   "hours": "{amount} horas",
   "templates": {
     "confirm-email": {
-      "subject": "Confirma tu correo en {project}",
-      "title": "Confirma tu correo",
-      "text": "Alguien creó una cuenta en {project} con esta dirección. Si fuiste tú, confírmala para usar todo.",
-      "ending": "Si no fuiste tú, ignora este correo.",
+      "subject": "Confirme su correo en {project}",
+      "title": "Confirme su correo",
+      "text": "Se creó una cuenta en {project} con esta dirección de correo. Confírmela para completar su registro.",
+      "ending": "Si usted no creó esta cuenta, ignore este correo.",
       "button": "Confirmar correo"
     },
     "reset-password": {
-      "subject": "Elige una nueva contraseña en {project}",
-      "title": "Elige una nueva contraseña",
-      "text": "Alguien pidió cambiar la contraseña de tu cuenta en {project}.",
-      "ending": "Si no fuiste tú, ignora este correo. Tu contraseña sigue igual.",
-      "button": "Elegir nueva contraseña"
+      "subject": "Defina una nueva contraseña en {project}",
+      "title": "Defina una nueva contraseña",
+      "text": "Recibimos una solicitud para definir una nueva contraseña para su cuenta en {project}.",
+      "ending": "Si usted no hizo esta solicitud, ignore este correo. Su contraseña no cambiará.",
+      "button": "Definir nueva contraseña"
     },
     "password-changed": {
-      "subject": "Tu contraseña en {project} cambió",
-      "title": "Tu contraseña cambió",
-      "text": "La contraseña de tu cuenta en {project} se acaba de cambiar, y se cerró la sesión en todos los dispositivos.",
-      "ending": "Si fuiste tú, no tienes que hacer nada.",
-      "button": "No fui yo"
+      "subject": "Su contraseña en {project} fue cambiada",
+      "title": "Su contraseña fue cambiada",
+      "text": "La contraseña de su cuenta en {project} fue cambiada, y todas las sesiones fueron cerradas.",
+      "ending": "Si usted hizo este cambio, no se requiere ninguna acción.",
+      "button": "No reconozco este cambio"
     },
     "shared-with-you": {
-      "subject": "{someone} compartió {what} contigo",
-      "title": "{someone} compartió {what} contigo",
-      "text": "{someone} compartió {what} contigo en {project}. Se abre con una cuenta que tenga este correo.",
-      "ending": "Si no conoces a esta persona, ignora este correo.",
+      "subject": "{someone} compartió {what} con usted",
+      "title": "{someone} compartió {what} con usted",
+      "text": "{someone} compartió {what} con usted en {project}. Para acceder, inicie sesión con esta dirección de correo.",
+      "ending": "Si no reconoce al remitente, ignore este correo.",
       "button": "Abrir"
     },
     "approval-requested": {
-      "subject": "{someone} quiere publicar {what}",
-      "title": "{someone} quiere publicar {what}",
-      "text": "{someone} pidió mostrar {what} a todos en {project}. Léelo y di si puede ser público.",
-      "ending": "Recibes esto porque cuidas de {project}.",
-      "button": "Ver la solicitud"
+      "subject": "Aprobación solicitada para {what}",
+      "title": "Solicitud de publicación",
+      "text": "{someone} solicitó la publicación de {what} en {project}. Se requiere su revisión.",
+      "ending": "Recibió este correo por ser administrador de {project}.",
+      "button": "Revisar solicitud"
     }
   }
 }
