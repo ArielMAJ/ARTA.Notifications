@@ -98,6 +98,12 @@ class Config:
     MAIL: MailConfig = MailConfig()
     REPORTS_TO = os.getenv("REPORTS_TO", "").strip()
     """Who takes care of all of them, for the reports that don't say an address"""
+    SPEAK_FOR_APPS = frozenset(
+        os.getenv("SPEAK_FOR_APPS", "").replace(",", " ").split()
+    )
+    """Ids of the projects that send emails of other apps, such as ARTA.SSO"""
+    APPS_DOMAIN = os.getenv("APPS_DOMAIN", "").strip().lower().strip(".")
+    """Where those apps are. Without it, nobody speaks for them"""
 
     # Emails that went out or may have gone out. Refused ones don't count
     MAX_PER_RECIPIENT_PER_HOUR = int(os.getenv("MAX_PER_RECIPIENT_PER_HOUR", "5"))

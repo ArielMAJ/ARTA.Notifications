@@ -90,6 +90,16 @@ All of them are optional, as `#rrggbb`. What is missing comes from the project, 
 
 `GET /mail-server` says if the mail server takes the user and password, without sending anything.
 
+## Emails of other apps
+
+A project in `SPEAK_FOR_APPS` can send emails of apps that aren't in `PROJECTS`, with their name, and links only to their address. ARTA.SSO does it for the apps registered in the backoffice, so a new app needs nothing here:
+
+```json
+"app": { "name": "My app", "url": "https://my-app.example.com" }
+```
+
+The app has to be in a subdomain of `APPS_DOMAIN`, with `https`. Any other gets a 403. An address that is already in the `origins` of the project keeps the look that the project has here.
+
 ## Reports
 
 `POST /reports` is for what a service tells who takes care of it, such as each new account of [ARTA.SSO](https://github.com/ArielMAJ/ARTA.SSO). The project writes the whole text, so it only goes to addresses in the settings of this service: without `to`, to `REPORTS_TO`, and with it, to one in the `reports_to` of that project. Any other gets a 403.
@@ -97,6 +107,7 @@ All of them are optional, as `#rrggbb`. What is missing comes from the project, 
 ```json
 {
   "to": "owner@example.com",
+  "sender": "My service",
   "subject": "New account in My app",
   "title": "New account in My app",
   "text": "It is number 1.",

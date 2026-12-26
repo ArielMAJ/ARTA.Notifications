@@ -11,6 +11,7 @@ from pydantic import (
 )
 
 from src.config.palette import Palette
+from src.config.projects import NAME, SpokenApp
 from src.languages import LanguageTag
 
 TemplateName = Literal[
@@ -80,6 +81,8 @@ class EmailRequest(BaseModel):
     model_config = ConfigDict(hide_input_in_errors=True, extra="forbid")
 
     template: TemplateName
+    app: SpokenApp | None = None
+    """Whose email it is, when it isn't of the project itself"""
     to: Annotated[EmailStr, Field(max_length=254)]
     name: Annotated[
         str | None,
@@ -133,6 +136,10 @@ class ReportRequest(BaseModel):
 
     to: Annotated[EmailStr | None, Field(max_length=254)] = None
     """Without it, `REPORTS_TO` of the settings"""
+    sender: Annotated[str, Field(min_length=1, max_length=60, pattern=NAME)] | None = (
+        None
+    )
+    """The name it comes from. Without it, the one of the project"""
     subject: Annotated[_line(200), Field(min_length=1)]
     title: Annotated[_line(200), Field(min_length=1)]
     text: _line(1000)

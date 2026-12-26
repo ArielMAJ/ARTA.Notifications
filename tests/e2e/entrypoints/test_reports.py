@@ -104,3 +104,10 @@ async def test_without_an_address_it_goes_to_the_one_of_the_settings(
     # It opens nothing to a project that says an address
     assert (await report(client, to="all@example.com")).status_code == 403
     assert [message["To"] for message in mailbox.messages] == ["all@example.com"]
+
+
+async def test_can_come_from_the_service_that_tells_it(client, mailbox):
+    assert (await report(client, sender="ARTA SSO")).status_code == 200
+    [message] = mailbox.messages
+    assert message["From"].addresses[0].display_name == "ARTA SSO"
+    assert (await report(client, sender="<a>")).status_code == 422
