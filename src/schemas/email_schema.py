@@ -126,12 +126,13 @@ class ReportPart(BaseModel):
 class ReportRequest(BaseModel):
     """
     What a service tells who takes care of it. The project writes all of it, so it only
-    goes to the addresses in `reports_to`.
+    goes to the addresses in the settings.
     """
 
     model_config = ConfigDict(hide_input_in_errors=True, extra="forbid")
 
-    to: Annotated[EmailStr, Field(max_length=254)]
+    to: Annotated[EmailStr | None, Field(max_length=254)] = None
+    """Without it, `REPORTS_TO` of the settings"""
     subject: Annotated[_line(200), Field(min_length=1)]
     title: Annotated[_line(200), Field(min_length=1)]
     text: _line(1000)
