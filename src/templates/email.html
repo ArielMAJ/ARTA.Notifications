@@ -30,15 +30,49 @@
           color: {{ dark.muted }} !important;
         }
         .line {
-          border-color: {{ dark.background }} !important;
+          background-color: {{ dark.background }} !important;
         }
         .mark {
           border-color: {{ dark.accent }} !important;
         }
         .accent {
           background-color: {{ dark.accent }} !important;
+          border-color: {{ dark.accent }} !important;
           color: {{ dark.on_accent }} !important;
         }
+      }
+    </style>
+    <!--
+      Outlook makes its own dark colors, almost the same for everything, and marks what it
+      changed: ogsb for what is behind, ogsc for texts. In another style, because a mail app
+      that doesn't understand one of these leaves out the whole block
+    -->
+    <style>
+      {% for name, color in (
+        ("page", dark.background),
+        ("card", dark.surface),
+        ("line", dark.background),
+        ("accent", dark.accent),
+      ) %}
+      [data-ogsb] .{{ name }},
+      .{{ name }}[data-ogsb] {
+        background-color: {{ color }} !important;
+      }
+      {% endfor %}
+      {% for name, color in (
+        ("text", dark.text),
+        ("muted", dark.muted),
+        ("accent", dark.on_accent),
+      ) %}
+      [data-ogsc] .{{ name }},
+      .{{ name }}[data-ogsc] {
+        color: {{ color }} !important;
+      }
+      {% endfor %}
+      [data-ogsb] .mark,
+      [data-ogsb] .accent,
+      .accent[data-ogsb] {
+        border-color: {{ dark.accent }} !important;
       }
     </style>
   </head>
@@ -93,13 +127,14 @@
                       bgcolor="{{ light.accent }}"
                       aria-hidden="true"
                       style="
-                        width: 36px;
-                        height: 36px;
+                        width: 32px;
+                        height: 32px;
+                        border: 2px solid {{ light.accent }};
                         border-radius: 10px;
                         background-color: {{ light.accent }};
                         color: {{ light.on_accent }};
                         font-size: 18px;
-                        line-height: 36px;
+                        line-height: 32px;
                         font-weight: 700;
                       "
                     >
@@ -123,18 +158,17 @@
             <tr>
               <td
                 class="accent"
-                height="6"
+                height="0"
                 bgcolor="{{ light.accent }}"
                 style="
-                  height: 6px;
+                  height: 0;
+                  border-top: 6px solid {{ light.accent }};
                   border-radius: 14px 14px 0 0;
                   background-color: {{ light.accent }};
                   font-size: 0;
                   line-height: 0;
                 "
-              >
-                &nbsp;
-              </td>
+              ></td>
             </tr>
             <tr>
               <td
@@ -245,12 +279,25 @@
                   {% for label, value in one.rows %}
                   <tr>
                     <td
-                      class="line muted"
+                      class="line"
+                      colspan="2"
+                      height="1"
+                      bgcolor="{{ light.background }}"
+                      style="
+                        height: 1px;
+                        background-color: {{ light.background }};
+                        font-size: 0;
+                        line-height: 0;
+                      "
+                    ></td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="muted"
                       width="38%"
                       valign="top"
                       style="
                         padding: 6px 12px 6px 0;
-                        border-top: 1px solid {{ light.background }};
                         color: {{ light.muted }};
                         word-break: break-word;
                       "
@@ -258,11 +305,10 @@
                       {{ label }}
                     </td>
                     <td
-                      class="line text"
+                      class="text"
                       valign="top"
                       style="
                         padding: 6px 0;
-                        border-top: 1px solid {{ light.background }};
                         color: {{ light.text }};
                         word-break: break-word;
                       "
@@ -295,7 +341,8 @@
                         href="{{ link }}"
                         style="
                           display: inline-block;
-                          padding: 14px 28px;
+                          padding: 12px 26px;
+                          border: 2px solid {{ light.accent }};
                           border-radius: 10px;
                           background-color: {{ light.accent }};
                           color: {{ light.on_accent }};
@@ -319,10 +366,22 @@
                 >
                   <tr>
                     <td
-                      class="line muted"
+                      class="line"
+                      height="1"
+                      bgcolor="{{ light.background }}"
+                      style="
+                        height: 1px;
+                        background-color: {{ light.background }};
+                        font-size: 0;
+                        line-height: 0;
+                      "
+                    ></td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="muted"
                       style="
                         padding-top: 20px;
-                        border-top: 1px solid {{ light.background }};
                         color: {{ light.muted }};
                         font-size: 14px;
                         line-height: 21px;

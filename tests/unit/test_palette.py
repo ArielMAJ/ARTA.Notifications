@@ -15,7 +15,9 @@ def test_later_palettes_win_one_color_at_a_time():
         Palette(accent="#aa0000", text="#111111", dark={"muted": "#cccccc"}),
         Palette(accent="#0000aa", dark={"surface": "#000000"}),
     )
-    assert colors["light"]["accent"] == colors["dark"]["accent"] == "#0000aa"
+    assert colors["light"]["accent"] == "#0000aa"
+    # Lighter, or nobody would see it over the black
+    assert colors["dark"]["accent"] == "#4c4cc3"
     assert colors["light"]["text"] == "#111111"
     assert (colors["dark"]["muted"], colors["dark"]["surface"]) == (
         "#cccccc",

@@ -8,6 +8,8 @@ Color = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 
 READABLE = 4.5
 """Smallest contrast between a text and what is behind it (WCAG AA)"""
+VISIBLE = 3
+"""Smallest contrast between a button and what is behind it (WCAG AA)"""
 
 
 class Shades(BaseModel):
@@ -62,8 +64,18 @@ def mix(*palettes: Palette | None) -> dict[str, dict[str, str]]:
         dark |= chosen_dark
     return {
         "light": _finish(light, accent, "light"),
-        "dark": _finish(dark, dark_accent or accent, "dark"),
+        "dark": _finish(dark, dark_accent or _lit(accent, dark["surface"]), "dark"),
     }
+
+
+def _lit(accent: str, surface: str) -> str:
+    """The same color, only as much lighter as a button needs to be seen in the dark."""
+    lit, step = accent, 0
+    while contrast(lit, surface) < VISIBLE and step < 20:
+        step += 1
+        parts = (int(accent[i : i + 2], 16) for i in (1, 3, 5))
+        lit = "#" + "".join(f"{p + (255 - p) * step // 20:02x}" for p in parts)
+    return lit
 
 
 def _finish(shades: dict[str, str], accent: str, mode: str) -> dict[str, str]:
