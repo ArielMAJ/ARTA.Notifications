@@ -72,9 +72,16 @@ def write(project: Project, request: EmailRequest) -> EmailMessage:
     )
 
 
-def write_report(project: Project, request: ReportRequest) -> EmailMessage:
-    if not project.can_report_to(request.to):
+def _who_gets(project: Project, request: ReportRequest) -> str:
+    """Only addresses of the settings, never another one that a project says."""
+    to = request.to or Config.REPORTS_TO
+    if not to or (request.to and not project.can_report_to(to)):
         raise ReportNotAllowedException()
+    return to
+
+
+def write_report(project: Project, request: ReportRequest) -> EmailMessage:
+    to = _who_gets(project, request)
     if request.link:
         require_allowed(project, request.link)
     language = closest(request.language, project.language)
@@ -94,7 +101,7 @@ def write_report(project: Project, request: ReportRequest) -> EmailMessage:
         "fallback": LANGUAGES[language]["fallback"],
     }
     return compose(
-        to=request.to,
+        to=to,
         sender=project.name,
         subject=request.subject,
         values=values,

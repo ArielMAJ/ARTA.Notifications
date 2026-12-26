@@ -96,6 +96,8 @@ class Config:
         os.getenv("PROJECTS", ""), os.getenv("MORE_PROJECTS", "")
     )
     MAIL: MailConfig = MailConfig()
+    REPORTS_TO = os.getenv("REPORTS_TO", "").strip()
+    """Who takes care of all of them, for the reports that don't say an address"""
 
     # Emails that went out or may have gone out. Refused ones don't count
     MAX_PER_RECIPIENT_PER_HOUR = int(os.getenv("MAX_PER_RECIPIENT_PER_HOUR", "5"))
