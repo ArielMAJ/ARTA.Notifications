@@ -82,8 +82,6 @@ class Project(BaseModel):
 
     def speaking_for(self, app: "SpokenApp") -> "Project":
         """The same project, with the name and the links of that app."""
-        if app.url in self.origins:
-            return self  # It is its own app, which has its look here
         return Project(
             id=self.id,
             api_key_sha256=self.key_hash,
