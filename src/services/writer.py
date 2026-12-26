@@ -12,6 +12,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from src.config.env import Config
 from src.config.projects import Project
 from src.exceptions.http_exceptions import (
+    AppNotAllowedException,
     LinkNotAllowedException,
     ReportNotAllowedException,
     UnreadableColorsException,
@@ -35,7 +36,20 @@ _text = Environment(
 )
 
 
+def _who_speaks(project: Project, request: EmailRequest) -> Project:
+    if not request.app:
+        return project
+    parts, domain = urlsplit(request.app.url), Config.APPS_DOMAIN
+    # The exact host, so nothing like a user or a port passes for the domain
+    is_ours = parts.scheme == "https" and parts.netloc.endswith(f".{domain}")
+    is_ours = is_ours and parts.netloc.replace(".", "").replace("-", "").isalnum()
+    if not (domain and is_ours and project.id in Config.SPEAK_FOR_APPS):
+        raise AppNotAllowedException()
+    return project.speaking_for(request.app)
+
+
 def write(project: Project, request: EmailRequest) -> EmailMessage:
+    project = _who_speaks(project, request)
     if request.link or request.template not in NO_LINK_NEEDED:
         require_allowed(project, request.link)
     language = closest(request.language, project.language)
@@ -85,8 +99,9 @@ def write_report(project: Project, request: ReportRequest) -> EmailMessage:
     if request.link:
         require_allowed(project, request.link)
     language = closest(request.language, project.language)
+    sender = request.sender or project.name
     values = {
-        "project": project.name,
+        "project": sender,
         **project.colors(),
         "language": language,
         "title": request.title,
@@ -102,7 +117,7 @@ def write_report(project: Project, request: ReportRequest) -> EmailMessage:
     }
     return compose(
         to=to,
-        sender=project.name,
+        sender=sender,
         subject=request.subject,
         values=values,
         reply_to=project.reply_to,

@@ -69,3 +69,7 @@ flowchart LR
     main --> vercel["Vercel"]
     main --> tag["Tag and GitHub release"]
 ```
+
+## Emails of other apps
+
+ARTA.SSO has the accounts of many apps, and each one gets emails with its own name and links. So it says which app each email is of, and this service only checks that the project can do it (`SPEAK_FOR_APPS`) and that the app is in our domain (`APPS_DOMAIN`). A new app is registered only in the backoffice.

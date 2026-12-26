@@ -17,6 +17,14 @@ class LinkNotAllowedException(HTTPException):
         )
 
 
+class AppNotAllowedException(HTTPException):
+    def __init__(self):
+        super().__init__(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This project can't send emails of this app",
+        )
+
+
 class ReportNotAllowedException(HTTPException):
     def __init__(self):
         super().__init__(
