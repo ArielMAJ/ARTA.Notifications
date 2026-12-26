@@ -24,6 +24,8 @@ curl http://localhost:3006/emails -H "API-KEY: $KEY" -H "Content-Type: applicati
 | `confirm-email` | Needed |
 | `reset-password` | Needed |
 | `password-changed` | Optional, to where a person who didn't do it can act |
+| `login-code` | None. `code` is what the person writes in the page that asked for it |
+| `login-connected` | Optional, to the page of the account. `item.name` is what was connected, as in "Google" |
 | `shared-with-you` | Needed. `from_name` is who shared it, and `item` is what |
 | `approval-requested` | Needed. `from_name` is who asked, and `item` is what for |
 

@@ -198,6 +198,26 @@
                   </tr>
                 </table>
                 {% endif %}
+                {% if code %}
+                <p
+                  class="page text"
+                  style="
+                    margin: 24px 0 0;
+                    padding: 18px;
+                    border-radius: 10px;
+                    background-color: {{ light.background }};
+                    color: {{ light.text }};
+                    font-family: ui-monospace, Menlo, Consolas, monospace;
+                    font-size: 32px;
+                    line-height: 38px;
+                    font-weight: 700;
+                    letter-spacing: 6px;
+                    text-align: center;
+                  "
+                >
+                  {{ code }}
+                </p>
+                {% endif %}
                 {% for one in details %}
                 <table
                   role="presentation"
@@ -308,7 +328,7 @@
                         line-height: 21px;
                       "
                     >
-                      {% if link and expires %}
+                      {% if expires %}
                       <p style="margin: 0 0 8px">
                         {{ expires }}
                       </p>
