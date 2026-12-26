@@ -72,9 +72,10 @@ async def test_only_who_was_allowed(client, mailbox, monkeypatch):
     assert mailbox.messages == []
 
 
-async def test_its_own_app_keeps_its_look(client, mailbox, monkeypatch):
-    monkeypatch.setattr(Config, "APPS_DOMAIN", "example.com")
-    url = PROJECT.origins[0]
+@pytest.mark.parametrize("url", PROJECT.origins)
+async def test_its_own_app_needs_no_permission(client, mailbox, monkeypatch, url):
+    """And keeps its name and look."""
+    monkeypatch.setattr(Config, "SPEAK_FOR_APPS", frozenset())
     answer = await send(client, {"name": "Other", "url": url}, f"{url}/confirm")
     assert answer.status_code == 200
     [message] = mailbox.messages
