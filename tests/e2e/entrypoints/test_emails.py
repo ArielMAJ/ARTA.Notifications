@@ -45,7 +45,7 @@ async def test_what_arrives(client, mailbox):
     for body in (plain, html):
         assert LINK in body
         assert "Dear Ana Souza," in body
-        assert "for 1 hour." in body
+        assert "for 1 hour and" in body
     assert "Tests &amp; Co" in html
 
 

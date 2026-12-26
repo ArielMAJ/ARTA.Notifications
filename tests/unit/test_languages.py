@@ -69,9 +69,9 @@ def test_the_closest_language(wanted, found):
 @pytest.mark.parametrize(
     "language,subject,button",
     [
-        ("en", "Bia Lima shared an algorithm with you: Best fit", "Open it"),
+        ("en", "Bia Lima shared an algorithm with you: Best fit", "Open"),
         ("pt-BR", "Bia Lima compartilhou um algoritmo com você: Best fit", "Abrir"),
-        ("es", "Bia Lima compartió un algoritmo contigo: Best fit", "Abrir"),
+        ("es", "Bia Lima compartió un algoritmo con usted: Best fit", "Abrir"),
     ],
 )
 def test_what_was_shared(language, subject, button):
@@ -88,13 +88,13 @@ def test_what_was_shared(language, subject, button):
 def test_without_saying_what():
     for item in (None, {}, {"kind": {"fr": "un algorithme"}}):
         message = write(PROJECT, request(language="es", item=item))
-        assert message["Subject"] == "Bia Lima compartió algo contigo"
+        assert message["Subject"] == "Bia Lima compartió algo con usted"
 
 
 def test_the_language_of_the_project_is_the_default():
     project = PROJECT.model_copy(update={"language": "es"})
     normal, chosen = write(project, request()), write(project, request(language="en"))
-    assert normal["Subject"].endswith("contigo")
+    assert normal["Subject"].endswith("con usted")
     assert chosen["Subject"].endswith("with you")
 
 
@@ -146,4 +146,4 @@ def test_how_long_the_link_works(minutes, time):
         ),
     )
     text = message.get_body(("plain",)).get_content()
-    assert f"Este link funciona uma vez, por {time}." in text
+    assert f"Este link é válido por {time} e para um único uso." in text
