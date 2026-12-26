@@ -147,3 +147,45 @@ def test_how_long_the_link_works(minutes, time):
     )
     text = message.get_body(("plain",)).get_content()
     assert f"Este link é válido por {time} e para um único uso." in text
+
+
+@pytest.mark.parametrize("language", ["en", "pt-BR", "es"])
+def test_a_code_is_only_inside_the_email(language):
+    message = write(
+        PROJECT,
+        request(
+            template="login-code",
+            language=language,
+            link=None,
+            code="048213",
+            expires_in_minutes=10,
+        ),
+    )
+    # A subject shows on the screen of a locked phone
+    assert "048213" not in message["Subject"]
+    for kind in ("html", "plain"):
+        text = message.get_body((kind,)).get_content()
+        assert "048213" in text and "10 minut" in text
+        assert "http" not in text.replace("http://www.w3.org", "")
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"template": "login-code"},
+        {"template": "login-code", "code": "evil.example"},
+        {"template": "login-code", "code": "1" * 11},
+        {"template": "reset-password", "code": "123456"},
+    ],
+)
+def test_wrong_codes(changes):
+    with pytest.raises(ValidationError):
+        request(**changes)
+
+
+def test_what_was_connected():
+    changes = {"template": "login-connected", "item": {"name": "Google"}}
+    message = write(PROJECT, request(**changes, link="https://app.example.com/"))
+    assert message["Subject"].endswith("connected to App: Google")
+    plain = write(PROJECT, request(**changes, link=None)).get_body(("plain",))
+    assert "Google" in plain.get_content() and "http" not in plain.get_content()
