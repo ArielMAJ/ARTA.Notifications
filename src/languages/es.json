@@ -9,6 +9,22 @@
   "minutes": "{amount} minutos",
   "hour": "{amount} hora",
   "hours": "{amount} horas",
+  "day": "{day}/{month}/{year}",
+  "thousands": ".",
+  "decimals": ",",
+  "trial": {
+    "title": "Condiciones",
+    "plan": "Plan",
+    "account": "Suscriptor",
+    "ends": "Prueba gratuita hasta",
+    "first": "Primer cobro",
+    "first_value": "{amount} el {day}",
+    "then": "Renovación automática",
+    "every_month": "{amount} por mes",
+    "every_months": "{amount} cada {months} meses",
+    "card": "Tarjeta",
+    "card_value": "Terminada en {digits}"
+  },
   "templates": {
     "confirm-email": {
       "subject": "Confirme su correo en {project}",
@@ -58,6 +74,13 @@
       "text": "{someone} solicitó la publicación de {what} en {project}. Se requiere su revisión.",
       "ending": "Recibió este correo por ser administrador de {project}.",
       "button": "Revisar solicitud"
+    },
+    "trial-started": {
+      "subject": "Su prueba del plan {plan} comenzó",
+      "title": "Su prueba gratuita comenzó",
+      "text": "Los límites del plan {plan} en {project} ya están disponibles. No se cobra nada antes del {day}.",
+      "ending": "El plan se renueva automáticamente hasta que se cancele. Para que no se cobre nada, cancele antes del {day}. Puede cancelar en cualquier momento en la página del plan.",
+      "button": "Ver o cancelar el plan"
     }
   }
 }
