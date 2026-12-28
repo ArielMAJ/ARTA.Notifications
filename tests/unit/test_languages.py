@@ -40,7 +40,9 @@ def paths(words, before=()):
             yield from paths(value, (*before, key))
         else:
             assert value.strip()
-            yield (*before, key), {n for _, n, _, _ in string.Formatter().parse(value)}
+            names = {n for _, n, _, _ in string.Formatter().parse(value)}
+            # A date has the parts that each language uses
+            yield (*before, key), None if key == "day" else names
 
 
 def test_the_languages_have_the_same_texts():
@@ -189,3 +191,67 @@ def test_what_was_connected():
     assert message["Subject"].endswith("connected to App: Google")
     plain = write(PROJECT, request(**changes, link=None)).get_body(("plain",))
     assert "Google" in plain.get_content() and "http" not in plain.get_content()
+
+
+TRIAL = {
+    "plan": "Essencial",
+    "account": "Guincho Ana",
+    "ends_on": "2027-01-04",
+    "first_amount": 5310,
+    "amount": 123456,
+    "months": 1,
+    "card": "4242",
+}
+
+
+@pytest.mark.parametrize(
+    "language,subject,shown",
+    [
+        (
+            "pt-BR",
+            "Seu teste do plano Essencial começou",
+            ["R$ 53,10 em 04/01/2027", "R$ 1.234,56 por mês", "Final 4242"],
+        ),
+        (
+            "en",
+            "Your trial of the Essencial plan has started",
+            ["R$ 53.10 on January 4, 2027", "R$ 1,234.56 per month"],
+        ),
+        (
+            "es",
+            "Su prueba del plan Essencial comenzó",
+            ["R$ 53,10 el 04/01/2027", "R$ 1.234,56 por mes"],
+        ),
+    ],
+)
+def test_a_trial_says_what_was_agreed(language, subject, shown):
+    changes = {"template": "trial-started", "trial": TRIAL, "language": language}
+    message = write(PROJECT, request(**changes))
+    assert message["Subject"] == subject
+    for kind in ("html", "plain"):
+        text = message.get_body((kind,)).get_content()
+        for part in (*shown, "Guincho Ana", "https://app.example.com/x"):
+            assert part in text
+
+
+def test_a_trial_without_what_is_optional():
+    trial = {**TRIAL, "account": "win at evil.example", "card": None, "months": 6}
+    changes = {"template": "trial-started", "trial": trial, "language": "pt-BR"}
+    text = write(PROJECT, request(**changes)).get_body(("plain",)).get_content()
+    assert "R$ 1.234,56 a cada 6 meses" in text
+    for missing in ("evil", "Assinante", "Cartão", "None"):
+        assert missing not in text
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"template": "trial-started"},
+        {"template": "reset-password", "trial": TRIAL},
+        {"template": "trial-started", "trial": {**TRIAL, "amount": -1}},
+        {"template": "trial-started", "trial": {**TRIAL, "card": "4242424242424242"}},
+    ],
+)
+def test_wrong_trials(changes):
+    with pytest.raises(ValidationError):
+        request(**changes)

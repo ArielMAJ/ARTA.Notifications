@@ -1,4 +1,5 @@
 import re
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -22,6 +23,7 @@ TemplateName = Literal[
     "login-connected",
     "shared-with-you",
     "approval-requested",
+    "trial-started",
 ]
 
 
@@ -78,6 +80,31 @@ class Item(BaseModel):
     """The title that a person gave it"""
 
 
+class Trial(BaseModel):
+    """What someone agreed to pay when the trial of a plan ends. Amounts are in cents."""
+
+    model_config = ConfigDict(hide_input_in_errors=True, extra="forbid")
+
+    plan: Annotated[str, Field(min_length=1, max_length=40, pattern=NAME)]
+    account: Annotated[
+        str | None,
+        Field(max_length=255),
+        AfterValidator(lambda n: n and _plain_name(n)),
+    ] = None
+    """Whose plan it is, such as a company"""
+    ends_on: date
+    """The day of the first payment"""
+    first_amount: Annotated[int, Field(ge=0, le=100_000_000)]
+    """Of that payment, with its discount"""
+    amount: Annotated[int, Field(ge=0, le=100_000_000)]
+    """Of the next ones"""
+    currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] = "BRL"
+    months: Annotated[int, Field(ge=1, le=12)]
+    """From one payment to the next"""
+    card: Annotated[str | None, Field(pattern=r"^[0-9]{4}$")] = None
+    """Its last four digits"""
+
+
 class EmailRequest(BaseModel):
     # The errors are an answer to the project, but could end in a log with the link
     model_config = ConfigDict(hide_input_in_errors=True, extra="forbid")
@@ -102,6 +129,8 @@ class EmailRequest(BaseModel):
     """What was shared, waits for approval, or was connected"""
     code: Annotated[str | None, Field(pattern=r"^[0-9]{4,10}$")] = None
     """To write in the page that asked for it. Only in `login-code`, never in the subject"""
+    trial: Trial | None = None
+    """Only in `trial-started`"""
     link: Annotated[str | None, Field(max_length=2000)] = None
     """Needed by the templates with a button. Only to the origins of the project"""
     expires_in_minutes: Annotated[int | None, Field(ge=1, le=60 * 24 * 30)] = None
@@ -116,6 +145,12 @@ class EmailRequest(BaseModel):
     def _only_one_template_has_a_code(self) -> "EmailRequest":
         if (self.template == "login-code") != (self.code is not None):
             raise ValueError("A code goes in `login-code`, which needs one")
+        return self
+
+    @model_validator(mode="after")
+    def _only_one_template_has_a_trial(self) -> "EmailRequest":
+        if (self.template == "trial-started") != (self.trial is not None):
+            raise ValueError("A trial goes in `trial-started`, which needs one")
         return self
 
 
