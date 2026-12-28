@@ -9,6 +9,22 @@
   "minutes": "{amount} minutes",
   "hour": "{amount} hour",
   "hours": "{amount} hours",
+  "day": "{name} {number}, {year}",
+  "thousands": ",",
+  "decimals": ".",
+  "trial": {
+    "title": "Terms",
+    "plan": "Plan",
+    "account": "Subscriber",
+    "ends": "Free trial until",
+    "first": "First charge",
+    "first_value": "{amount} on {day}",
+    "then": "Automatic renewal",
+    "every_month": "{amount} per month",
+    "every_months": "{amount} every {months} months",
+    "card": "Card",
+    "card_value": "Ending in {digits}"
+  },
   "templates": {
     "confirm-email": {
       "subject": "Confirm your email for {project}",
@@ -58,6 +74,13 @@
       "text": "{someone} requested the publication of {what} in {project}. Your review is required.",
       "ending": "You received this email because you are an administrator of {project}.",
       "button": "Review request"
+    },
+    "trial-started": {
+      "subject": "Your trial of the {plan} plan has started",
+      "title": "Your free trial has started",
+      "text": "The limits of the {plan} plan in {project} are now available. Nothing is charged before {day}.",
+      "ending": "The plan renews automatically until it is cancelled. To avoid any charge, cancel before {day}. You can cancel at any time in the page of the plan.",
+      "button": "View or cancel the plan"
     }
   }
 }

@@ -1,5 +1,6 @@
 """Writes the emails: what each template says, and how it looks."""
 
+from datetime import date
 from email.headerregistry import Address
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
@@ -18,7 +19,13 @@ from src.exceptions.http_exceptions import (
     UnreadableColorsException,
 )
 from src.languages import LANGUAGES, closest
-from src.schemas.email_schema import EmailRequest, Item, ReportRequest
+from src.schemas.email_schema import (
+    EmailRequest,
+    Item,
+    ReportPart,
+    ReportRequest,
+    Trial,
+)
 
 NO_LINK_NEEDED = {"password-changed", "login-code", "login-connected"}
 
@@ -59,6 +66,9 @@ def write(project: Project, request: EmailRequest) -> EmailMessage:
         "someone": request.from_name or words["someone"],
         "what": _what(request.item, language) or words["something"],
     }
+    if request.trial:
+        names["plan"] = request.trial.plan
+        names["day"] = _day(request.trial.ends_on, words)
     template = {
         part: text.format(**names)
         for part, text in words["templates"][request.template].items()
@@ -71,7 +81,7 @@ def write(project: Project, request: EmailRequest) -> EmailMessage:
         "hello": request.name and words["hello"].format(name=request.name),
         "item": request.item and request.item.name,
         "code": request.code,
-        "details": [],
+        "details": _details(request.trial, words),
         "link": request.link,
         "expires": _expires(request, words),
         "fallback": words["fallback"],
@@ -172,6 +182,43 @@ def require_allowed(project: Project, link: str | None) -> None:
     origin = f"{parts.scheme}://{parts.netloc}"
     if origin not in project.origins or not link.startswith(f"{origin}/"):
         raise LinkNotAllowedException()
+
+
+def _day(day: date, words: dict[str, Any]) -> str:
+    return words["day"].format(
+        day=f"{day:%d}",
+        number=day.day,
+        month=f"{day:%m}",
+        name=f"{day:%B}",
+        year=day.year,
+    )
+
+
+def _money(cents: int, currency: str, words: dict[str, Any]) -> str:
+    whole, rest = divmod(cents, 100)
+    amount = f"{whole:,}".replace(",", words["thousands"])
+    symbol = "R$" if currency == "BRL" else currency
+    return f"{symbol} {amount}{words['decimals']}{rest:02}"
+
+
+def _details(trial: Trial | None, words: dict[str, Any]) -> list[ReportPart]:
+    """What was agreed, all of it, as the companies of the cards ask."""
+    if not trial:
+        return []
+    says = words["trial"]
+    every = says["every_month" if trial.months == 1 else "every_months"]
+    first = _money(trial.first_amount, trial.currency, words)
+    then = _money(trial.amount, trial.currency, words)
+    day = _day(trial.ends_on, words)
+    rows = [
+        (says["plan"], trial.plan),
+        (says["account"], trial.account),
+        (says["ends"], day),
+        (says["first"], says["first_value"].format(amount=first, day=day)),
+        (says["then"], every.format(amount=then, months=trial.months)),
+        (says["card"], trial.card and says["card_value"].format(digits=trial.card)),
+    ]
+    return [ReportPart(title=says["title"], rows=[row for row in rows if row[1]])]
 
 
 def _what(item: Item | None, language: str) -> str | None:

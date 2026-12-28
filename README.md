@@ -28,6 +28,7 @@ curl http://localhost:3006/emails -H "API-KEY: $KEY" -H "Content-Type: applicati
 | `login-connected` | Optional, to the page of the account. `item.name` is what was connected, as in "Google" |
 | `shared-with-you` | Needed. `from_name` is who shared it, and `item` is what |
 | `approval-requested` | Needed. `from_name` is who asked, and `item` is what for |
+| `trial-started` | Needed, to where the plan can be cancelled. `trial` has the plan, the day and the amount of the first payment, and the next ones |
 
 | Answer | Meaning |
 | --- | --- |
