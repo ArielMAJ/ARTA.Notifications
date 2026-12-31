@@ -50,7 +50,7 @@
     "login-code": {
       "subject": "Seu código para {project}",
       "title": "Confirme sua identidade",
-      "text": "Use este código para conectar uma nova forma de login à sua conta em {project}. Digite-o apenas na página em que o solicitou.",
+      "text": "Use este código para confirmar que é você em {project}. Digite-o apenas na página em que o solicitou.",
       "ending": "Não compartilhe este código. Se você não o solicitou, desconsidere este e-mail. Sua conta não será alterada.",
       "button": "Abrir"
     },
